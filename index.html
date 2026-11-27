@@ -125,6 +125,26 @@ button { cursor: pointer; }
 .setn.w { color: var(--accent); font-weight: 600; }
 .note + .note { margin-top: -6px; }
 
+.unit { display: flex; min-width: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.unit button { flex: 1; min-width: 0; height: 34px; padding: 0; border: 0; background: transparent; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.unit button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.unit button:focus-visible { outline-offset: -4px; outline-color: var(--fg); }
+
+.setup { border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.setuphead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.setuptitle { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.dials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dial { background: var(--surface-2); border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; text-align: center; }
+.dial .k { font-size: 12px; color: var(--muted); max-width: 100%; overflow-wrap: anywhere; }
+.dial .v { font-family: var(--mono); font-weight: 600; font-size: 22px; line-height: 1.25; max-width: 100%; overflow-wrap: anywhere; }
+.dial .v.none { color: var(--muted); font-weight: 400; }
+.setupnote { margin: 0; font-size: 12px; color: var(--muted); }
+.setupform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.setupform .inp.name { text-align: left; font-family: var(--body); font-weight: 400; font-size: 16px; }
+.setupform .exbar { grid-column: 1 / -1; }
+.addset.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.addset.primary:hover { color: var(--accent-fg); border-color: var(--accent); }
+
 .knee { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .knee h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .knee label { font-size: 13px; color: var(--muted); }
@@ -209,8 +229,10 @@ button { cursor: pointer; }
   var RUN_EX = [
     { id: "wallsit", name: "Wall sit", sets: 3, lo: 30, hi: 45, timed: true, up: "a light plate on your lap",
       cue: "Knees at about 90 degrees. Enter seconds. Stop if you feel sharp knee pain." },
-    { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 3, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
-    { id: "forearm", name: "Forearm curl", sets: 3, lo: 12, hi: 15, up: "2.5 kg", cue: "Slow on the way down." },
+    { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 4, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
+    { id: "forearm", name: "Forearm curl", sets: 2, lo: 12, hi: 15, up: "2.5 kg", cue: "Slow on the way down." },
+    { id: "revwrist", name: "Reverse wrist curl (top of forearm)", sets: 2, lo: 12, hi: 15, up: "1 to 2.5 kg",
+      cue: "Forearms resting on a bench, palms facing down. Lift the backs of your hands, lower for 2-3 seconds. Start light." },
     { id: "hammer", name: "Hammer curl (biceps + top of forearm)", sets: 2, lo: 10, hi: 12, up: "1 to 2 kg per dumbbell",
       cue: "Palms face each other the whole time. 3 seconds down. Log the weight of one dumbbell." },
     { id: "deadhang", name: "Dead hang", sets: 2, lo: 20, hi: 40, timed: true, up: "5 s per hold",
@@ -245,7 +267,10 @@ button { cursor: pointer; }
       { id: "legext", name: "Leg extension", sets: 3, lo: 10, hi: 15, knee: true, up: "2.5 kg", partial: true,
         cue: "Bottom-to-mid reps: start with knees bent about 90 degrees (stretched position), lift only to about halfway, 3 seconds down. Do not lock out. Stop if knee pain goes above 3 out of 10." },
       { id: "hamcurl", name: "Hamstring curl", sets: 4, lo: 10, hi: 12, up: "2.5 kg" },
-      { id: "calf", name: "Calf raise (leg press or Smith)", sets: 6, lo: 10, hi: 15, up: "5 kg", cue: "Pause 1 second at the bottom." }
+      { id: "calfstand", name: "Standing calf raise (Smith)", sets: 3, lo: 10, hi: 15, shared: true, up: "5 kg",
+        cue: "Knees straight but not locked, balls of your feet on a plate or step. Pause 1 second at the bottom stretch." },
+      { id: "calfpress", name: "Leg press calf raise", sets: 3, lo: 12, hi: 20, shared: true, unit: "lb", up: "5 lb per side",
+        cue: "Log the weight on each side. Knees straight but not locked, safety catches set. Pause 1 second at the bottom." }
     ] },
     calves: { label: "Run + Mini Session", sub: "Easy run, wall sit, rear shoulders, forearms, biceps, dead hang, abs",
       note: "Easy run first, 25-35 minutes at a talking pace. Skip the run if your knee is above 3 out of 10. Then the wall sit, then the light sets, then abs last.",
@@ -274,8 +299,10 @@ button { cursor: pointer; }
       { id: "rdl", name: "Romanian deadlift (light dumbbells or Smith machine)", sets: 3, lo: 8, hi: 12, up: "2.5 kg",
         cue: "Learn the form first, keep it light. Feet hip width, knees slightly bent and fixed. Push your hips back, bar slides down your thighs, back flat, until you feel a stretch in the back of the thighs (about mid-shin). Stand up by driving hips forward. 3 seconds down. Stop if your lower back rounds." },
       { id: "hamcurl", name: "Hamstring curl", sets: 4, lo: 12, hi: 15, up: "2.5 kg" },
-      { id: "calfseat", name: "Seated calf raise (Smith, bench under the bar)", sets: 6, lo: 12, hi: 20, up: "5 kg",
-        cue: "Sit on a bench with the bar (padded with a towel) across your lower thighs, knees bent about 90 degrees. Pause 1 second at the bottom. Bent knees train the deeper calf muscle (soleus)." }
+      { id: "calfstand", name: "Standing calf raise (Smith)", sets: 3, lo: 10, hi: 15, shared: true, up: "5 kg",
+        cue: "Knees straight but not locked, balls of your feet on a plate or step. Pause 1 second at the bottom stretch." },
+      { id: "calfpress", name: "Leg press calf raise", sets: 3, lo: 12, hi: 20, shared: true, unit: "lb", up: "5 lb per side",
+        cue: "Log the weight on each side. Knees straight but not locked, safety catches set. Pause 1 second at the bottom." }
     ] }
   };
   var WEEK = [
@@ -290,6 +317,37 @@ button { cursor: pointer; }
   var DOW_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var RESTINFO = {
     rest: { title: "Rest day", text: "Full rest. No lifting and no running. Eat well and sleep 7-9 hours." }
+  };
+
+  /* The same "add" step worded for the other unit, used when a card is switched away from its planned unit. */
+  var UP_OTHER = {
+    "2.5 kg": "5 lb",
+    "1.25 kg per side": "2.5 lb per side",
+    "1 to 2 kg per dumbbell": "2.5 to 5 lb per dumbbell",
+    "1 to 2.5 kg": "2.5 to 5 lb",
+    "5 kg": "10 lb",
+    "a few kg, such as a dumbbell held between your feet": "a few lb, such as a dumbbell held between your feet",
+    "5 lb per side": "2.5 kg per side",
+    "2.5 lb each": "1 kg each"
+  };
+
+  /* Machine adjustments: exercise id -> storage key and how many settings the machine has.
+     Both seated row grips share one key because they use the same machine. */
+  var SETUP = {
+    incline: { key: "incline", n: 1 },
+    row: { key: "row", n: 1, shared: "Shared by both seated row grips." },
+    rowB: { key: "row", n: 1, shared: "Shared by both seated row grips." },
+    legext: { key: "legext", n: 3 },
+    hamcurl: { key: "hamcurl", n: 3 },
+    reardelt: { key: "reardelt", n: 1 },
+    pecdeck: { key: "pecdeck", n: 1 }
+  };
+
+  /* No longer in the plan. Kept so older sessions in History still show proper names. */
+  var RETIRED = {
+    mffly: "Chest fly (Multi Flight machine)",
+    calf: "Calf raise (leg press or Smith)",
+    calfseat: "Seated calf raise (Smith, bench under the bar)"
   };
 
   /* Every exercise in the plan, once, for the swap dropdown. CAT maps id -> definition (first day it appears in).
@@ -361,6 +419,7 @@ button { cursor: pointer; }
   var sureDel = null;
   var saving = false;
   var toastTimer = null;
+  var setupEdit = {};                // setup key -> values being typed
 
   function pickDefaultDay() {
     var d = now.getDay();
@@ -409,7 +468,11 @@ button { cursor: pointer; }
   function ensureEx(ex) {
     var want = ex.sets + (ex.drop ? 1 : 0);
     if (!draft.sets[ex.id] || !draft.sets[ex.id].length) draft.sets[ex.id] = blankSets(ex);
-    else while (draft.sets[ex.id].length < want) draft.sets[ex.id].push({ w: "", r: "", l: "" });
+    else {
+      var rows = draft.sets[ex.id];
+      while (rows.length > want && !(rows[rows.length - 1].w || rows[rows.length - 1].r || rows[rows.length - 1].l)) rows.pop();
+      while (rows.length < want) rows.push({ w: "", r: "", l: "" });
+    }
     if (ex.warm && !draft.warm[ex.id]) draft.warm[ex.id] = { w: "", r: "", l: "" };
   }
   function loadDraft() {
@@ -433,8 +496,78 @@ button { cursor: pointer; }
     draftTimer = setTimeout(flushDraft, 300);
   }
 
+  /* ---------- saved preferences: card unit and machine setup ---------- */
+  /* One small document per value ("unit-<exercise>", "setup-<machine>"), so saving one never overwrites another.
+     A copy is cached on the device, and anything not yet confirmed by the database is retried. */
+  var PREF_KEY = "splitlog.prefs";
+  var prefs = {};
+  var unsynced = {};
+  var writing = {};
+  var prefCol = null;
+
+  function loadPrefs() {
+    try {
+      var p = JSON.parse(lsGet(PREF_KEY) || "{}");
+      prefs = p.data || {};
+      unsynced = p.unsynced || {};
+    } catch (e) { prefs = {}; unsynced = {}; }
+  }
+  function cachePrefs() { lsSet(PREF_KEY, JSON.stringify({ data: prefs, unsynced: unsynced })); }
+  function pushPref(id) {
+    if (!prefCol || !unsynced[id]) return Promise.resolve();
+    if (writing[id]) return writing[id];
+    var sent = JSON.stringify(prefs[id]);
+    var job;
+    try { job = prefCol.doc(id).set(JSON.parse(sent)); } catch (e) { job = Promise.reject(e); }
+    writing[id] = job.then(function () {
+      delete writing[id];
+      if (JSON.stringify(prefs[id]) !== sent) return pushPref(id);
+      delete unsynced[id];
+      cachePrefs();
+      updateHints();
+    }, function (e) { delete writing[id]; throw e; });
+    return writing[id];
+  }
+  function setPref(id, value) {
+    prefs[id] = value;
+    unsynced[id] = true;
+    cachePrefs();
+    return pushPref(id);
+  }
+  function startPrefs(db, uid) {
+    prefCol = db.collection("data/users/" + uid + "/prefs/items");
+    prefCol.onSnapshot(function (snap) {
+      snap.docs.forEach(function (d) {
+        if (!unsynced[d.id]) prefs[d.id] = JSON.parse(JSON.stringify(d.data()));
+      });
+      cachePrefs();
+      updateHints();
+    }, function () { toast("Saved units and machine setup cannot sync right now.", true); });
+    Object.keys(unsynced).forEach(function (id) { pushPref(id).catch(function () {}); });
+  }
+
+  /* ---------- units ---------- */
+  var LB = 0.45359237;
+  function nativeUnit(ex) { return ex.unit || "kg"; }
+  function unitOf(ex) {
+    var p = prefs["unit-" + ex.id];
+    return p && (p.unit === "kg" || p.unit === "lb") ? p.unit : nativeUnit(ex);
+  }
+  /* A weight in the wanted unit. Untouched if it is already in it, otherwise converted to 1 decimal. */
+  function toUnit(w, from, to) {
+    if (from === to) return w;
+    return Math.round((from === "kg" ? w / LB : w * LB) * 10) / 10;
+  }
+  /* A typed weight keeps the unit it was typed in (obj.u), so switching back and forth never drifts. */
+  function shownW(obj, ex) {
+    var from = obj.u || nativeUnit(ex), to = unitOf(ex);
+    if (from === to) return obj.w;
+    var n = parseFloat(String(obj.w).replace(",", "."));
+    return isFinite(n) ? String(toUnit(n, from, to)) : obj.w;
+  }
+  function upText(ex) { return unitOf(ex) === nativeUnit(ex) ? ex.up : (UP_OTHER[ex.up] || ex.up); }
+
   /* ---------- history and suggestions ---------- */
-  var LB = 0.4536;
   /* Most recent session that logged this exercise. Same day first (or any day for shared exercises),
      otherwise the most recent session on any day, flagged cross. */
   function lastFor(dayId, ex) {
@@ -450,17 +583,18 @@ button { cursor: pointer; }
   /* First number in the "up" text, e.g. "2.5 kg" -> 2.5, "1 to 2.5 kg" -> 1. Null when the text has no number. */
   function stepOf(ex) {
     if (ex.timed) return null;
-    var m = /^\s*(\d+(?:\.\d+)?)/.exec(ex.up || "");
+    var m = /^\s*(\d+(?:\.\d+)?)/.exec(upText(ex) || "");
     return m ? parseFloat(m[1]) : null;
   }
   /* What to try today, from the last logged session of this exercise. Null when there is no history. */
   function suggest(dayId, ex) {
     var f = lastFor(dayId, ex);
     if (!f) return null;
-    var s = f.s, arr = s.sets[ex.id], unit = ex.unit || "kg";
+    var s = f.s, arr = s.sets[ex.id], unit = unitOf(ex);
+    function wOf(x) { return toUnit(x.w || 0, x.u || "kg", unit); }
     var W = 0;
-    arr.forEach(function (x) { if ((x.w || 0) > W) W = x.w; });
-    var top = arr.filter(function (x) { return (x.w || 0) === W; }).slice(0, ex.sets);
+    arr.forEach(function (x) { if (wOf(x) > W) W = wOf(x); });
+    var top = arr.filter(function (x) { return wOf(x) === W; }).slice(0, ex.sets);
     var minR = Infinity;
     top.forEach(function (x) {
       minR = Math.min(minR, x.r || 0);
@@ -486,7 +620,7 @@ button { cursor: pointer; }
       sg.note = "Top of range hit, but your knee was " + s.kneeNext + "/10 the next morning. Hold this weight.";
     } else if (ex.knee && s.kneeNext == null) {
       sg.kind = "cond";
-      sg.note = "Top of range hit. " + (step != null ? "Go to " + fmtW(W + step) + " " + unit : "Add " + ex.up) +
+      sg.note = "Top of range hit. " + (step != null ? "Go to " + fmtW(W + step) + " " + unit : "Add " + upText(ex)) +
         " only if your knee stayed at 3/10 or less and was pain-free next morning.";
     } else if (step != null) {
       var nw = W + step;
@@ -495,7 +629,7 @@ button { cursor: pointer; }
       sg.note = "Top of range hit on every set last time.";
     } else {
       sg.kind = "add"; sg.pr = ex.lo + "-" + ex.hi;
-      sg.text = "Top of range hit. Add " + ex.up + ".";
+      sg.text = "Top of range hit. Add " + upText(ex) + ".";
       sg.note = "";
     }
     return sg;
@@ -504,13 +638,17 @@ button { cursor: pointer; }
     if (ex.warm.bw) return "BW";
     var sg = suggest(dayId, ex);
     var base = sg ? sg.work : 0;
-    return base ? String(Math.round(base * ex.warm.pct / 10) / 10) : (ex.unit || "kg");
+    return base ? String(Math.round(base * ex.warm.pct / 10) / 10) : unitOf(ex);
   }
-  function wtxt(s) { return s.w ? s.w + (s.u || "kg") : "BW"; }
-  function setsText(ex, arr) {
+  /* Without "unit" a set reads as it was logged (History). With it, the weight is converted (exercise cards). */
+  function wtxt(s, unit) {
+    var from = s.u || "kg", to = unit || from;
+    return s.w ? toUnit(s.w, from, to) + to : "BW";
+  }
+  function setsText(ex, arr, unit) {
     return arr.map(function (s) {
-      if (ex.perLeg) return wtxt(s) + " R" + s.r + "/L" + s.l;
-      return wtxt(s) + "×" + s.r + (ex.timed ? "s" : "");
+      if (ex.perLeg) return wtxt(s, unit) + " R" + s.r + "/L" + s.l;
+      return wtxt(s, unit) + "×" + s.r + (ex.timed ? "s" : "");
     }).join("   ");
   }
   function hintFor(dayId, ex) {
@@ -519,11 +657,14 @@ button { cursor: pointer; }
     var s = f.s;
     var when = new Date(s.ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
     if (f.cross && PLAN[s.dayId]) when += ", " + PLAN[s.dayId].label;
-    return { text: "Last (" + when + "): " + setsText(ex, s.sets[ex.id]), sg: suggest(dayId, ex) };
+    var unit = unitOf(ex);
+    var other = s.sets[ex.id].filter(function (x) { return x.w && (x.u || "kg") !== unit; })[0];
+    if (other) when += ", converted from " + (other.u || "kg");
+    return { text: "Last (" + when + "): " + setsText(ex, s.sets[ex.id], unit), sg: suggest(dayId, ex) };
   }
   function defFor(day, id) {
     var hit = day && day.ex.filter(function (e) { return e.id === id; })[0];
-    return hit || CAT[id] || { id: id, name: id };
+    return hit || CAT[id] || { id: id, name: RETIRED[id] || id };
   }
   function volume(setsObj, dayId) {
     var total = 0;
@@ -543,7 +684,7 @@ button { cursor: pointer; }
     activeList(id).forEach(function (ex) {
       (draft.sets[ex.id] || []).forEach(function (s) {
         var r = int(s.r), l = ex.perLeg ? int(s.l) : 0;
-        if (r > 0 || l > 0) { n++; if (!ex.timed) vol += num(s.w) * (ex.unit === "lb" ? LB : 1) * (r + l); }
+        if (r > 0 || l > 0) { n++; if (!ex.timed) vol += num(s.w) * ((s.u || nativeUnit(ex)) === "lb" ? LB : 1) * (r + l); }
       });
     });
     return { n: n, vol: vol };
@@ -619,13 +760,86 @@ button { cursor: pointer; }
     return sel;
   }
 
+  function setupBlock(ex) {
+    var def = SETUP[ex.id];
+    if (!def) return null;
+    var id = "setup-" + def.key;
+    var el = h("div", { "class": "setup" });
+    var mode = "";
+    function values() {
+      var saved = (prefs[id] && prefs[id].adj) || [];
+      var out = [];
+      for (var i = 0; i < def.n; i++) out.push({ n: (saved[i] && saved[i].n) || "", v: (saved[i] && saved[i].v) || "" });
+      return out;
+    }
+    function fallback(i) { return def.n === 1 ? "Adjustment" : "Adj " + (i + 1); }
+    function close() {
+      delete setupEdit[def.key];
+      updateHints();
+      var b = el.querySelector("button");
+      if (b) b.focus();
+    }
+    function save(e) {
+      e.preventDefault();
+      var adj = setupEdit[def.key].map(function (a) { return { n: a.n.trim(), v: a.v.trim() }; });
+      var job = setPref(id, { adj: adj });
+      close();
+      if (!prefCol) { toast("Setup saved on this device only."); return; }
+      job.then(function () { toast("Machine setup saved"); },
+        function () { toast("Kept on this device. It will sync the next time you open the app.", true); });
+    }
+    function render() {
+      var edit = setupEdit[def.key];
+      if (edit && mode === "edit") return;   /* never rebuild inputs while they are being typed in */
+      mode = edit ? "edit" : "view";
+      el.replaceChildren();
+      var vals = values();
+      var any = vals.some(function (a) { return a.v; });
+      var title = h("span", { "class": "setuptitle", text: "Machine setup" });
+      if (!edit) {
+        el.append(h("div", { "class": "setuphead" }, title,
+          h("button", { "class": "addset", type: "button", "aria-label": (any ? "Edit" : "Set") + " machine setup for " + ex.name, onclick: function () {
+            setupEdit[def.key] = values(); render();
+            var first = el.querySelector("input.val");
+            if (first) first.focus();
+          } }, any ? "Edit" : "Set")));
+        el.append(h("div", { "class": "dials" }, vals.map(function (a, i) {
+          return h("div", { "class": "dial" },
+            h("span", { "class": "k", text: a.n || fallback(i) }),
+            h("span", { "class": "v" + (a.v ? "" : " none"), text: a.v || "—", "aria-label": a.v ? null : "not set" }));
+        })));
+      } else {
+        el.append(h("div", { "class": "setuphead" }, title));
+        var form = h("form", { "class": "setupform", onsubmit: save },
+          h("span", { "class": "colhead", text: "Name (optional)" }),
+          h("span", { "class": "colhead", text: "Setting" }));
+        edit.forEach(function (a, i) {
+          var base = "setup-" + ex.id + "-" + i;
+          form.append(
+            h("input", { "class": "inp name", id: base + "-n", type: "text", maxlength: "18", autocomplete: "off", value: a.n,
+              placeholder: fallback(i), "aria-label": fallback(i) + " name", oninput: function (e) { setupEdit[def.key][i].n = e.target.value; } }),
+            h("input", { "class": "inp val", id: base + "-v", type: "text", maxlength: "10", autocomplete: "off", value: a.v,
+              placeholder: "—", "aria-label": fallback(i) + " setting", oninput: function (e) { setupEdit[def.key][i].v = e.target.value; } }));
+        });
+        form.append(h("div", { "class": "exbar" },
+          h("button", { "class": "addset primary", type: "submit" }, "Save setup"),
+          h("button", { "class": "addset", type: "button", onclick: close }, "Cancel")));
+        el.append(form);
+      }
+      if (def.shared) el.append(h("p", { "class": "setupnote", text: def.shared }));
+      if (!edit && prefCol && unsynced[id]) el.append(h("p", { "class": "setupnote", text: "Saved on this device. Waiting to sync." }));
+    }
+    render();
+    return { el: el, refresh: render };
+  }
+
   function exCard(dayId, slot) {
     var ex = activeEx(slot);
     var swapped = ex !== slot;
     var key = dayId + ":" + slot.id;
     var cols = ex.perLeg ? 3 : 2;
     var sets = draft.sets[ex.id];
-    var unit = ex.unit || "kg";
+    var unit = unitOf(ex);
     var repWord = ex.timed ? "sec" : "reps";
     var wu = ex.warm ? draft.warm[ex.id] : null;
     var cur = hintFor(dayId, ex);
@@ -641,15 +855,33 @@ button { cursor: pointer; }
     function field(obj, key, ph, kind, mode, id, label, cls) {
       var el = h("input", {
         "class": "inp" + (cls ? " " + cls : ""), id: id, type: "text", inputmode: mode, autocomplete: "off",
-        placeholder: ph, value: obj[key], "aria-label": label,
-        oninput: function (e) { obj[key] = e.target.value; persistDraft(); renderTally(); }
+        placeholder: ph, value: key === "w" ? shownW(obj, ex) : obj[key], "aria-label": label,
+        oninput: function (e) {
+          obj[key] = e.target.value;
+          if (key === "w") obj.u = unit;
+          persistDraft(); renderTally();
+        }
       });
       if (kind) el.setAttribute("data-ph", kind);
       return el;
     }
+    function setUnit(u) {
+      if (u === unit) return;
+      var job = setPref("unit-" + ex.id, { unit: u });
+      updateHints();
+      renderTally();
+      var on = grid.querySelector('.unit button[aria-pressed="true"]');
+      if (on) on.focus();
+      job.catch(function () { toast("Unit kept on this device. It will sync the next time you open the app.", true); });
+    }
+    function unitSwitch() {
+      return h("div", { "class": "unit", role: "group", "aria-label": "Weight unit for " + ex.name }, ["kg", "lb"].map(function (u) {
+        return h("button", { type: "button", "aria-pressed": u === unit ? "true" : "false", onclick: function () { setUnit(u); } }, u);
+      }));
+    }
     function build() {
       grid.replaceChildren();
-      var head = [h("span"), h("span", { "class": "colhead", text: unit }),
+      var head = [h("span"), unitSwitch(),
         h("span", { "class": "colhead", text: ex.perLeg ? repWord + " R" : repWord })];
       if (ex.perLeg) head.push(h("span", { "class": "colhead", text: repWord + " L" }));
       head.forEach(function (c) { grid.append(c); });
@@ -678,9 +910,15 @@ button { cursor: pointer; }
     }
     build();
 
+    var addDd = h("dd");
+    function addText() { addDd.textContent = upText(ex) + " when you hit " + ex.hi + (ex.timed ? " s" : " reps") + " on all " + ex.sets + " sets"; }
+    var setup = setupBlock(ex);
     var hintEl = h("p", { "class": "hint" });
     var tryEl = h("p", { "class": "try" });
     function refresh() {
+      if (unitOf(ex) !== unit) { unit = unitOf(ex); build(); }
+      addText();
+      if (setup) setup.refresh();
       cur = hintFor(dayId, ex);
       hintEl.textContent = cur.text;
       tryEl.replaceChildren();
@@ -698,7 +936,7 @@ button { cursor: pointer; }
     if (ex.warm) planRows.push(h("dt", { text: "Warm-up" }), h("dd", { text: (ex.warm.bw ? "Bodyweight" : (ex.warm.label || ex.warm.pct + "% of your working weight")) + ", " + ex.warm.r + " reps" + (ex.perLeg ? " per leg" : "") }));
     if (ex.drop) planRows.push(h("dt", { text: "Drop set" }), h("dd", { text: "Right after set 3, cut the weight by about 20-25% and go to failure with no rest. Log it in row D. It does not count toward adding weight." }));
     if (ex.partial) planRows.push(h("dt", { text: "Range" }), h("dd", { text: "Bottom half only. If it ever feels too easy, add weight by the same rule." }));
-    planRows.push(h("dt", { text: "Add" }), h("dd", { text: ex.up + " when you hit " + ex.hi + (ex.timed ? " s" : " reps") + " on all " + ex.sets + " sets" }));
+    planRows.push(h("dt", { text: "Add" }), addDd);
 
     var isOpen = !!swapOpen[key];
     var bar = h("div", { "class": "exbar" },
@@ -727,6 +965,7 @@ button { cursor: pointer; }
       swapped ? h("p", { "class": "swapnote", text: "Swapped in for " + slot.name + ". Resets when you save." }) : null,
       ex.cue ? h("p", { "class": "cue", text: ex.cue }) : null,
       planRows.length ? h("dl", { "class": "plan" }, planRows) : null,
+      setup ? setup.el : null,
       hintEl,
       tryEl,
       grid,
@@ -906,7 +1145,7 @@ button { cursor: pointer; }
         if (!(r > 0 || l > 0)) return null;
         var o = { w: num(s.w), r: r };
         if (ex.perLeg) o.l = l;
-        if (ex.unit === "lb") o.u = "lb";
+        if ((s.u || nativeUnit(ex)) === "lb") o.u = "lb";
         return o;
       }
       (draft.sets[ex.id] || []).forEach(function (s) { var o = mk(s); if (o) arr.push(o); });
@@ -999,6 +1238,7 @@ button { cursor: pointer; }
     } catch (e) { db = null; }
     store = db && uid ? dbStore(db, uid) : localStore();
     store.start();
+    if (store.mode === "db") startPrefs(db, uid);
     renderHistory();
   }
 
@@ -1007,6 +1247,7 @@ button { cursor: pointer; }
   $("#tab-log").addEventListener("click", function () { setTab("log"); });
   $("#tab-hist").addEventListener("click", function () { setTab("hist"); });
   $("#savebtn").addEventListener("click", saveSession);
+  loadPrefs();
   loadDraft();
   renderWeek();
   renderDay();
