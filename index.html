@@ -1,83 +1,46 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Split Log</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Split Log</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: one narrow column. Week strip on top selects the day, exercise cards with per-set inputs below, fixed save bar at the bottom. */
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]:not([hidden=until-found i]){display:none!important}
 :root {
-  --bg: #f1f4f7;
-  --surface: #ffffff;
-  --surface-2: #e8edf2;
-  --line: #d3dae2;
-  --fg: #11171d;
-  --muted: #566370;
-  --accent: #d9480f;
-  --accent-fg: #ffffff;
-  --accent-soft: #fbe3d6;
-  --ok: #1f7a52;
-  --warn: #a15c00;
+  --bg: #f1f4f7; --surface: #ffffff; --surface-2: #e8edf2; --line: #d3dae2; --fg: #11171d; --muted: #566370;
+  --accent: #d9480f; --accent-fg: #ffffff; --accent-soft: #fbe3d6; --ok: #1f7a52; --warn: #a15c00;
   --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
   --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d1217;
-    --surface: #151b22;
-    --surface-2: #1d252e;
-    --line: #2b3541;
-    --fg: #e7ecf1;
-    --muted: #8f9cab;
-    --accent: #ff7a33;
-    --accent-fg: #1c0d03;
-    --accent-soft: #3a2314;
-    --ok: #4cc38a;
-    --warn: #e8b04a;
-    color-scheme: dark;
+    --bg: #0d1217; --surface: #151b22; --surface-2: #1d252e; --line: #2b3541; --fg: #e7ecf1; --muted: #8f9cab;
+    --accent: #ff7a33; --accent-fg: #1c0d03; --accent-soft: #3a2314; --ok: #4cc38a; --warn: #e8b04a; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d1217;
-  --surface: #151b22;
-  --surface-2: #1d252e;
-  --line: #2b3541;
-  --fg: #e7ecf1;
-  --muted: #8f9cab;
-  --accent: #ff7a33;
-  --accent-fg: #1c0d03;
-  --accent-soft: #3a2314;
-  --ok: #4cc38a;
-  --warn: #e8b04a;
-  color-scheme: dark;
+  --bg: #0d1217; --surface: #151b22; --surface-2: #1d252e; --line: #2b3541; --fg: #e7ecf1; --muted: #8f9cab;
+  --accent: #ff7a33; --accent-fg: #1c0d03; --accent-soft: #3a2314; --ok: #4cc38a; --warn: #e8b04a; color-scheme: dark;
 }
-
 * { box-sizing: border-box; }
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--body);
-  font-size: 15px;
-  line-height: 1.45;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 20px 140px;
 }
+img { max-width: 100%; }
 .app { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
 .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .brand { font-family: var(--display); font-weight: 700; font-size: 32px; letter-spacing: .02em; text-transform: uppercase; line-height: 1; }
 .today { font-family: var(--mono); font-size: 13px; color: var(--muted); }
-
 .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
 .tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 4px 9px; margin-right: 14px; font-family: var(--display); font-weight: 600; font-size: 20px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
 .tab .count { font-family: var(--mono); font-size: 12px; margin-left: 6px; color: var(--muted); }
-
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .chip { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .chip .dow { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
@@ -88,13 +51,11 @@ button { cursor: pointer; }
 .chip .tick { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
 .chip.is-today .tick { background: var(--accent); }
 .chip[aria-pressed="true"].is-today .tick { background: var(--accent-fg); }
-
 .dayhead { display: flex; flex-direction: column; gap: 2px; }
 .dayhead h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 38px; letter-spacing: .02em; text-transform: uppercase; line-height: 1; text-wrap: balance; }
 .dayhead p { margin: 0; color: var(--muted); font-size: 14px; }
 .note { border: 1px dashed var(--line); border-radius: 6px; padding: 10px 12px; color: var(--muted); font-size: 14px; }
 .note strong { color: var(--fg); font-weight: 600; }
-
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .ex { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .exhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -111,6 +72,7 @@ button { cursor: pointer; }
 .setn { font-family: var(--mono); font-size: 13px; color: var(--muted); }
 .inp { width: 100%; min-width: 0; height: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); padding: 0 8px; text-align: center; font-family: var(--mono); font-weight: 500; font-size: 17px; }
 .inp::placeholder { color: var(--muted); opacity: .55; font-weight: 400; }
+.inp.over { outline: 2px solid var(--accent); background: var(--accent-soft); }
 .exbar { display: flex; flex-wrap: wrap; gap: 8px; }
 .addset { align-self: flex-start; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
 .addset:hover { color: var(--fg); border-color: var(--muted); }
@@ -124,12 +86,21 @@ button { cursor: pointer; }
 .inp.warm { background: transparent; border-style: dashed; }
 .setn.w { color: var(--accent); font-weight: 600; }
 .note + .note { margin-top: -6px; }
-
+.tray { border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.trayhead { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.plate { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; min-width: 64px; height: 40px; padding: 0 12px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface-2); font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.plate.lb { background: var(--accent-soft); border-color: var(--accent); }
+.plate.ghost { position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none; margin: 0; opacity: .92; }
+.plog { display: flex; flex-direction: column; gap: 6px; }
+.plog:empty { display: none; }
+.plrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.plrow span { min-width: 0; overflow-wrap: anywhere; }
+.plrow .btns { display: flex; gap: 6px; flex: none; }
 .unit { display: flex; min-width: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .unit button { flex: 1; min-width: 0; height: 34px; padding: 0; border: 0; background: transparent; font-family: var(--mono); font-size: 13px; color: var(--muted); }
 .unit button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
 .unit button:focus-visible { outline-offset: -4px; outline-color: var(--fg); }
-
 .setup { border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .setuphead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .setuptitle { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
@@ -144,13 +115,11 @@ button { cursor: pointer; }
 .setupform .exbar { grid-column: 1 / -1; }
 .addset.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
 .addset.primary:hover { color: var(--accent-fg); border-color: var(--accent); }
-
 .knee { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .knee h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .knee label { font-size: 13px; color: var(--muted); }
 .sel { height: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); padding: 0 10px; font-family: var(--mono); font-size: 16px; max-width: 12rem; }
 .sel.wide { max-width: none; width: 100%; }
-
 .savebar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); z-index: 5; }
 .savebar .in { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tally { font-family: var(--mono); font-size: 13px; color: var(--muted); min-width: 0; }
@@ -159,7 +128,6 @@ button { cursor: pointer; }
 .btn:disabled { opacity: .45; cursor: default; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 9px 14px; border-radius: 6px; font-size: 14px; z-index: 6; max-width: calc(100vw - 32px); }
 .toast.err { background: var(--warn); color: var(--bg); }
-
 .histnote { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 0; }
 .empty { border: 1px dashed var(--line); border-radius: 8px; padding: 22px 16px; display: flex; flex-direction: column; gap: 6px; }
 .empty h3 { margin: 0; font-family: var(--display); font-size: 26px; letter-spacing: .03em; text-transform: uppercase; font-weight: 700; }
@@ -178,39 +146,31 @@ button { cursor: pointer; }
 .kneeline .sel { height: 36px; font-size: 14px; }
 .del { align-self: flex-start; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
 .del.sure { border-color: var(--warn); color: var(--warn); }
-
 @media (prefers-reduced-motion: no-preference) {
   .toast { animation: rise .18s ease-out; }
   @keyframes rise { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 }
-@media (max-width: 380px) {
-  .dayhead h2 { font-size: 32px; }
-  .btn { padding: 0 16px; }
-}
+@media (max-width: 380px) { .dayhead h2 { font-size: 32px; } .btn { padding: 0 16px; } }
 </style>
-
+</head><body>
 <div class="app">
   <header class="top">
     <div class="brand">Split Log</div>
     <div class="today" id="today"></div>
   </header>
-
   <nav class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" id="tab-log" aria-selected="true" aria-controls="view-log">Log</button>
     <button class="tab" role="tab" id="tab-hist" aria-selected="false" aria-controls="view-hist">History<span class="count" id="histcount"></span></button>
   </nav>
-
   <section id="view-log" role="tabpanel" aria-labelledby="tab-log" class="stack" style="gap:18px">
     <div class="week" id="week" role="group" aria-label="Pick a day"></div>
     <div id="daybody" class="stack" style="gap:18px"></div>
   </section>
-
   <section id="view-hist" role="tabpanel" aria-labelledby="tab-hist" class="stack" hidden>
     <p class="histnote" id="histnote"></p>
     <div id="history" class="stack"></div>
   </section>
 </div>
-
 <div class="savebar" id="savebar">
   <div class="in">
     <div class="tally" id="tally"></div>
@@ -224,8 +184,6 @@ button { cursor: pointer; }
   "use strict";
 
   /* ---------- plan ---------- */
-  /* up = what to add when every set hits the top of the range. The first number in it is the step used for weight suggestions.
-     warm = warm-up set as a share of the working weight. */
   var RUN_EX = [
     { id: "wallsit", name: "Wall sit", sets: 3, lo: 30, hi: 45, timed: true, up: "a light plate on your lap",
       cue: "Knees at about 90 degrees. Enter seconds. Stop if you feel sharp knee pain." },
@@ -314,25 +272,35 @@ button { cursor: pointer; }
     { dow: 6, id: "satmini", short: "Run" },
     { dow: 0, kind: "rest", short: "Rest" }
   ];
+
+  /* How each exercise is loaded.
+     stack  = selectorised machine or cable: kg only, 5 kg steps.
+     plates = loaded with plates (kg and lb mixed): gets the plate tray.
+     free   = dumbbells, bodyweight, ankle weights: typed by hand as before. */
+  var LOAD = {
+    bench: "stack", incline: "stack", pulldown: "stack", row: "stack", rowB: "stack", ohtri: "stack", ohtriB: "stack",
+    legext: "stack", hamcurl: "stack", reardelt: "stack", pecdeck: "stack", shpress: "stack", backext: "stack",
+    coremachine: "stack", cablecurl: "stack",
+    hack: "plates", split: "plates", legpress: "plates", calfpress: "plates", calfstand: "plates", dips: "plates", pullup: "plates"
+  };
+  var PERSIDE = { hack: 1, legpress: 1, calfpress: 1 };
+  Object.keys(PLAN).forEach(function (k) {
+    PLAN[k].ex.forEach(function (ex) {
+      ex.load = LOAD[ex.id] || "free";
+      if (PERSIDE[ex.id]) ex.perSide = true;
+    });
+  });
+
   var DOW_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  var RESTINFO = {
-    rest: { title: "Rest day", text: "Full rest. No lifting and no running. Eat well and sleep 7-9 hours." }
-  };
+  var RESTINFO = { rest: { title: "Rest day", text: "Full rest. No lifting and no running. Eat well and sleep 7-9 hours." } };
 
-  /* The same "add" step worded for the other unit, used when a card is switched away from its planned unit. */
   var UP_OTHER = {
-    "2.5 kg": "5 lb",
-    "1.25 kg per side": "2.5 lb per side",
-    "1 to 2 kg per dumbbell": "2.5 to 5 lb per dumbbell",
-    "1 to 2.5 kg": "2.5 to 5 lb",
-    "5 kg": "10 lb",
+    "2.5 kg": "5 lb", "1.25 kg per side": "2.5 lb per side", "1 to 2 kg per dumbbell": "2.5 to 5 lb per dumbbell",
+    "1 to 2.5 kg": "2.5 to 5 lb", "5 kg": "10 lb",
     "a few kg, such as a dumbbell held between your feet": "a few lb, such as a dumbbell held between your feet",
-    "5 lb per side": "2.5 kg per side",
-    "2.5 lb each": "1 kg each"
+    "5 lb per side": "2.5 kg per side", "2.5 lb each": "1 kg each"
   };
 
-  /* Machine adjustments: exercise id -> storage key and how many settings the machine has.
-     Both seated row grips share one key because they use the same machine. */
   var SETUP = {
     incline: { key: "incline", n: 1 },
     row: { key: "row", n: 1, shared: "Shared by both seated row grips." },
@@ -343,15 +311,12 @@ button { cursor: pointer; }
     pecdeck: { key: "pecdeck", n: 1 }
   };
 
-  /* No longer in the plan. Kept so older sessions in History still show proper names. */
   var RETIRED = {
     mffly: "Chest fly (Multi Flight machine)",
     calf: "Calf raise (leg press or Smith)",
     calfseat: "Seated calf raise (Smith, bench under the bar)"
   };
 
-  /* Every exercise in the plan, once, for the swap dropdown. CAT maps id -> definition (first day it appears in).
-     GROUPS lists ids by day label, in week order. */
   var CAT = {};
   var GROUPS = [];
   (function () {
@@ -369,7 +334,6 @@ button { cursor: pointer; }
     });
   })();
 
-  /* How many sessions to keep for suggestions. History shows the latest 7. */
   var KEEP = 60;
   var SHOW = 7;
 
@@ -409,9 +373,9 @@ button { cursor: pointer; }
 
   /* ---------- state ---------- */
   var now = new Date();
-  var selected = pickDefaultDay();   // a key of WEEK
+  var selected = pickDefaultDay();
   var tab = "log";
-  var sessions = [];                 // newest first, up to KEEP
+  var sessions = [];
   var store = null;
   var draft = { sets: {}, warm: {}, swap: {}, knee: "" };
   var open = {};
@@ -419,7 +383,7 @@ button { cursor: pointer; }
   var sureDel = null;
   var saving = false;
   var toastTimer = null;
-  var setupEdit = {};                // setup key -> values being typed
+  var setupEdit = {};
 
   function pickDefaultDay() {
     var d = now.getDay();
@@ -434,8 +398,6 @@ button { cursor: pointer; }
   function curId() { return WEEK[selected].id || null; }
 
   /* ---------- swaps (this session only) ---------- */
-  /* draft.swap maps a planned exercise id (the slot) to the id of the exercise used in its place today.
-     It lives in the draft, so it survives a reload, and it is dropped when the session is saved. */
   function activeEx(slot) {
     var t = draft.swap && draft.swap[slot.id];
     return t && CAT[t] ? CAT[t] : slot;
@@ -497,8 +459,6 @@ button { cursor: pointer; }
   }
 
   /* ---------- saved preferences: card unit and machine setup ---------- */
-  /* One small document per value ("unit-<exercise>", "setup-<machine>"), so saving one never overwrites another.
-     A copy is cached on the device, and anything not yet confirmed by the database is retried. */
   var PREF_KEY = "splitlog.prefs";
   var prefs = {};
   var unsynced = {};
@@ -550,26 +510,95 @@ button { cursor: pointer; }
   var LB = 0.45359237;
   function nativeUnit(ex) { return ex.unit || "kg"; }
   function unitOf(ex) {
+    if (ex.load === "stack") return "kg";   /* stack machines are kg only */
     var p = prefs["unit-" + ex.id];
     return p && (p.unit === "kg" || p.unit === "lb") ? p.unit : nativeUnit(ex);
   }
-  /* A weight in the wanted unit. Untouched if it is already in it, otherwise converted to 1 decimal. */
   function toUnit(w, from, to) {
     if (from === to) return w;
     return Math.round((from === "kg" ? w / LB : w * LB) * 10) / 10;
   }
-  /* A typed weight keeps the unit it was typed in (obj.u), so switching back and forth never drifts. */
   function shownW(obj, ex) {
+    if (obj.p && obj.p.length) return fmtW(totalIn(obj.p, unitOf(ex)));
     var from = obj.u || nativeUnit(ex), to = unitOf(ex);
     if (from === to) return obj.w;
     var n = parseFloat(String(obj.w).replace(",", "."));
     return isFinite(n) ? String(toUnit(n, from, to)) : obj.w;
   }
-  function upText(ex) { return unitOf(ex) === nativeUnit(ex) ? ex.up : (UP_OTHER[ex.up] || ex.up); }
+  function upText(ex) {
+    if (ex.load === "stack") return "5 kg";
+    return unitOf(ex) === nativeUnit(ex) ? ex.up : (UP_OTHER[ex.up] || ex.up);
+  }
+
+  /* ---------- plates ---------- */
+  /* Your plates. A load is built from any mix of these. */
+  var PLATES = [
+    { u: "kg", v: 2.5 }, { u: "kg", v: 5 }, { u: "kg", v: 10 },
+    { u: "lb", v: 10 }, { u: "lb", v: 25 }, { u: "lb", v: 35 }, { u: "lb", v: 45 }
+  ];
+  var PLATE_MAX = [3, 3, 4, 3, 3, 2, 4];   /* most of each plate used in one load */
+  function plKg(p) { return p.u === "lb" ? p.v * LB : p.v; }
+  function totalIn(ps, unit) {
+    var t = 0;
+    ps.forEach(function (p) { t += p.u === unit ? p.v : (unit === "kg" ? p.v * LB : p.v / LB); });
+    return Math.round(t * 10) / 10;
+  }
+  function comboText(ps) {
+    if (!ps || !ps.length) return "no plates";
+    var g = {}, ord = [];
+    ps.forEach(function (p) { var k = p.v + " " + p.u; if (!g[k]) { g[k] = 0; ord.push(k); } g[k]++; });
+    return ord.map(function (k) { return g[k] > 1 ? g[k] + "×" + k : k; }).join(" + ");
+  }
+  var COMBOS = null;
+  function combos() {
+    if (COMBOS) return COMBOS;
+    var out = [], cnt = PLATES.map(function () { return 0; });
+    (function rec(i, kg, n) {
+      if (i === PLATES.length) { out.push({ kg: kg, c: cnt.slice(), n: n }); return; }
+      for (var k = 0; k <= PLATE_MAX[i]; k++) {
+        if (n + k > 8) break;
+        cnt[i] = k;
+        rec(i + 1, kg + k * plKg(PLATES[i]), n + k);
+      }
+      cnt[i] = 0;
+    })(0, 0, 0);
+    COMBOS = out;
+    return out;
+  }
+  /* The plates that make the load closest to w. Fewer plates and your own unit's plates win ties. */
+  function comboFor(ex, w, unit) {
+    var T = unit === "lb" ? w * LB : w, nat = nativeUnit(ex), best = null, bs = 1e9;
+    combos().forEach(function (c) {
+      var other = false;
+      for (var i = 0; i < c.c.length; i++) if (c.c[i] && PLATES[i].u !== nat) other = true;
+      var s = Math.abs(c.kg - T) + c.n * 0.02 + (other ? 0.3 : 0);
+      if (s < bs) { bs = s; best = c; }
+    });
+    var ps = [];
+    if (best) for (var i = PLATES.length - 1; i >= 0; i--) for (var k = 0; k < best.c[i]; k++) ps.push({ u: PLATES[i].u, v: PLATES[i].v });
+    ps.sort(function (a, b) { return plKg(b) - plKg(a); });
+    return ps;
+  }
+  /* Snap a weight to something you can actually load. */
+  function snapW(ex, w, unit) {
+    if (ex.timed) return w;
+    if (ex.load === "stack") return w <= 0 ? 0 : Math.max(5, Math.round(w / 5) * 5);
+    if (ex.load === "plates") return w <= 0 ? 0 : totalIn(comboFor(ex, w, unit), unit);
+    return Math.round(w * 10) / 10;
+  }
+  /* The next load up from W that you can build. */
+  function nextW(ex, W, unit, step) {
+    if (ex.load === "stack") return W + 5;
+    if (ex.load === "plates") {
+      for (var m = 1; m <= 8; m++) {
+        var s = snapW(ex, W + step * m, unit);
+        if (s > W + 0.01) return s;
+      }
+    }
+    return W + step;
+  }
 
   /* ---------- history and suggestions ---------- */
-  /* Most recent session that logged this exercise. Same day first (or any day for shared exercises),
-     otherwise the most recent session on any day, flagged cross. */
   function lastFor(dayId, ex) {
     var any = null;
     for (var i = 0; i < sessions.length; i++) {
@@ -580,14 +609,18 @@ button { cursor: pointer; }
     }
     return any ? { s: any, cross: true } : null;
   }
-  /* First number in the "up" text, e.g. "2.5 kg" -> 2.5, "1 to 2.5 kg" -> 1. Null when the text has no number. */
   function stepOf(ex) {
     if (ex.timed) return null;
+    if (ex.load === "stack") return 5;
     var m = /^\s*(\d+(?:\.\d+)?)/.exec(upText(ex) || "");
     return m ? parseFloat(m[1]) : null;
   }
-  /* What to try today, from the last logged session of this exercise. Null when there is no history. */
   function suggest(dayId, ex) {
+    var sg = suggestRaw(dayId, ex);
+    if (sg && ex.load === "plates" && sg.work > 0) sg.pl = comboText(comboFor(ex, sg.work, unitOf(ex)));
+    return sg;
+  }
+  function suggestRaw(dayId, ex) {
     var f = lastFor(dayId, ex);
     if (!f) return null;
     var s = f.s, arr = s.sets[ex.id], unit = unitOf(ex);
@@ -602,13 +635,14 @@ button { cursor: pointer; }
     });
     if (!top.length || !isFinite(minR)) return null;
     var step = stepOf(ex);
+    var Wd = snapW(ex, W, unit);
     var rep = ex.timed ? " s" : " reps";
     var per = ex.perLeg ? " per leg" : "";
     var full = top.length >= ex.sets && minR >= ex.hi;
     var aim = Math.min(ex.hi, minR + (ex.timed ? 5 : 1));
     var sg = {
-      kind: "hold", work: W, pw: W ? fmtW(W) : "", pr: String(aim),
-      text: "Try " + (W ? fmtW(W) + " " + unit : "bodyweight") + " × " + aim + rep + per,
+      kind: "hold", work: Wd, pw: Wd ? fmtW(Wd) : "", pr: String(aim),
+      text: "Try " + (Wd ? fmtW(Wd) + " " + unit : "bodyweight") + " × " + aim + rep + per,
       note: minR < ex.lo
         ? "Under the " + ex.lo + rep + " floor last time. Repeat this weight. If you miss again, drop one step."
         : "Same weight until every set reaches " + ex.hi + rep + "."
@@ -620,12 +654,12 @@ button { cursor: pointer; }
       sg.note = "Top of range hit, but your knee was " + s.kneeNext + "/10 the next morning. Hold this weight.";
     } else if (ex.knee && s.kneeNext == null) {
       sg.kind = "cond";
-      sg.note = "Top of range hit. " + (step != null ? "Go to " + fmtW(W + step) + " " + unit : "Add " + upText(ex)) +
+      sg.note = "Top of range hit. " + (step != null ? "Go to " + fmtW(nextW(ex, Wd, unit, step)) + " " + unit : "Add " + upText(ex)) +
         " only if your knee stayed at 3/10 or less and was pain-free next morning.";
     } else if (step != null) {
-      var nw = W + step;
+      var nw = nextW(ex, Wd, unit, step);
       sg.kind = "add"; sg.work = nw; sg.pw = fmtW(nw); sg.pr = ex.lo + "-" + ex.hi;
-      sg.text = "Try " + fmtW(nw) + " " + unit + " × " + ex.lo + "-" + ex.hi + rep + per + "  (+" + fmtW(step) + ")";
+      sg.text = "Try " + fmtW(nw) + " " + unit + " × " + ex.lo + "-" + ex.hi + rep + per + "  (+" + fmtW(nw - Wd) + ")";
       sg.note = "Top of range hit on every set last time.";
     } else {
       sg.kind = "add"; sg.pr = ex.lo + "-" + ex.hi;
@@ -638,9 +672,8 @@ button { cursor: pointer; }
     if (ex.warm.bw) return "BW";
     var sg = suggest(dayId, ex);
     var base = sg ? sg.work : 0;
-    return base ? String(Math.round(base * ex.warm.pct / 10) / 10) : unitOf(ex);
+    return base ? String(snapW(ex, base * ex.warm.pct / 100, unitOf(ex))) : unitOf(ex);
   }
-  /* Without "unit" a set reads as it was logged (History). With it, the weight is converted (exercise cards). */
   function wtxt(s, unit) {
     var from = s.u || "kg", to = unit || from;
     return s.w ? toUnit(s.w, from, to) + to : "BW";
@@ -790,7 +823,7 @@ button { cursor: pointer; }
     }
     function render() {
       var edit = setupEdit[def.key];
-      if (edit && mode === "edit") return;   /* never rebuild inputs while they are being typed in */
+      if (edit && mode === "edit") return;
       mode = edit ? "edit" : "view";
       el.replaceChildren();
       var vals = values();
@@ -844,6 +877,88 @@ button { cursor: pointer; }
     var wu = ex.warm ? draft.warm[ex.id] : null;
     var cur = hintFor(dayId, ex);
     var grid = h("div", { "class": "grid", style: "--cols:" + cols });
+    var focusI = 0;
+    var plog = h("div", { "class": "plog" });
+
+    /* --- plate tray: drag a plate onto a weight box, or tap it to add to the selected set --- */
+    function applyPlates(s) {
+      if (s.p && s.p.length) { s.w = fmtW(totalIn(s.p, unit)); s.u = unit; }
+      else { s.p = null; s.w = ""; }
+    }
+    function plateChanged() { persistDraft(); build(); renderPlog(); renderTally(); }
+    function addPlate(i, pl) {
+      var s = sets[i];
+      if (!s) return;
+      s.p = s.p || [];
+      s.p.push({ u: pl.u, v: pl.v });
+      applyPlates(s);
+      plateChanged();
+    }
+    function renderPlog() {
+      plog.replaceChildren();
+      sets.forEach(function (s, i) {
+        if (!s.p || !s.p.length) return;
+        plog.append(h("div", { "class": "plrow" },
+          h("span", { text: "Set " + (i + 1) + ": " + comboText(s.p) + " = " + fmtW(totalIn(s.p, unit)) + " " + unit }),
+          h("div", { "class": "btns" },
+            h("button", { "class": "addset", type: "button", "aria-label": "Remove last plate from set " + (i + 1), onclick: function () { s.p.pop(); applyPlates(s); plateChanged(); } }, "Undo"),
+            h("button", { "class": "addset", type: "button", "aria-label": "Clear plates from set " + (i + 1), onclick: function () { s.p = null; applyPlates(s); plateChanged(); } }, "Clear"))));
+      });
+    }
+    function startDrag(e, chip, pl) {
+      if (e.button > 0) return;
+      var sx = e.clientX, sy = e.clientY, ghost = null, over = null, moved = false;
+      function target(x, y) {
+        var el = document.elementFromPoint(x, y);
+        el = el && el.closest ? el.closest("input[data-i]") : null;
+        return el && grid.contains(el) ? el : null;
+      }
+      function cleanup() {
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", end);
+        document.removeEventListener("pointercancel", cancel);
+        if (ghost) ghost.remove();
+        if (over) over.classList.remove("over");
+      }
+      function move(ev) {
+        if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 8) return;
+        if (!moved) {
+          moved = true;
+          ghost = chip.cloneNode(true);
+          ghost.classList.add("ghost");
+          document.body.append(ghost);
+        }
+        ghost.style.transform = "translate(" + (ev.clientX - 32) + "px," + (ev.clientY - 56) + "px)";
+        var t = target(ev.clientX, ev.clientY);
+        if (over !== t) { if (over) over.classList.remove("over"); over = t; if (over) over.classList.add("over"); }
+      }
+      function end(ev) {
+        var t = moved ? target(ev.clientX, ev.clientY) : null;
+        cleanup();
+        if (!moved) { addPlate(focusI, pl); return; }
+        if (t) { focusI = int(t.getAttribute("data-i")); addPlate(focusI, pl); }
+      }
+      function cancel() { cleanup(); }
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", end);
+      document.addEventListener("pointercancel", cancel);
+    }
+    function trayEl() {
+      if (ex.load !== "plates") return null;
+      var chips = h("div", { "class": "chips" });
+      PLATES.forEach(function (pl) {
+        var b = h("button", {
+          "class": "plate " + pl.u, type: "button", "aria-label": "Add " + pl.v + " " + pl.u + " plate",
+          text: pl.v + " " + pl.u,
+          onclick: function (e) { if (e.detail === 0) addPlate(focusI, pl); }
+        });
+        b.addEventListener("pointerdown", function (e) { startDrag(e, b, pl); });
+        chips.append(b);
+      });
+      return h("div", { "class": "tray" },
+        h("div", { "class": "trayhead", text: (ex.perSide ? "Plates on one side. " : "Plates. ") + "Drag onto a weight box, or tap to add to the set you last touched. The total fills the box in " + unit + "." }),
+        chips);
+    }
 
     function phFor(kind) {
       var sg = cur.sg;
@@ -856,13 +971,15 @@ button { cursor: pointer; }
       var el = h("input", {
         "class": "inp" + (cls ? " " + cls : ""), id: id, type: "text", inputmode: mode, autocomplete: "off",
         placeholder: ph, value: key === "w" ? shownW(obj, ex) : obj[key], "aria-label": label,
+        onfocus: function () { var ix = sets.indexOf(obj); if (key === "w" && ix >= 0) focusI = ix; },
         oninput: function (e) {
           obj[key] = e.target.value;
-          if (key === "w") obj.u = unit;
+          if (key === "w") { obj.u = unit; if (obj.p) { obj.p = null; renderPlog(); } }
           persistDraft(); renderTally();
         }
       });
       if (kind) el.setAttribute("data-ph", kind);
+      if (key === "w" && sets.indexOf(obj) >= 0) el.setAttribute("data-i", String(sets.indexOf(obj)));
       return el;
     }
     function setUnit(u) {
@@ -881,7 +998,7 @@ button { cursor: pointer; }
     }
     function build() {
       grid.replaceChildren();
-      var head = [h("span"), unitSwitch(),
+      var head = [h("span"), ex.load === "stack" ? h("span", { "class": "colhead", text: "kg" }) : unitSwitch(),
         h("span", { "class": "colhead", text: ex.perLeg ? repWord + " R" : repWord })];
       if (ex.perLeg) head.push(h("span", { "class": "colhead", text: repWord + " L" }));
       head.forEach(function (c) { grid.append(c); });
@@ -909,6 +1026,7 @@ button { cursor: pointer; }
       });
     }
     build();
+    renderPlog();
 
     var addDd = h("dd");
     function addText() { addDd.textContent = upText(ex) + " when you hit " + ex.hi + (ex.timed ? " s" : " reps") + " on all " + ex.sets + " sets"; }
@@ -919,6 +1037,7 @@ button { cursor: pointer; }
       if (unitOf(ex) !== unit) { unit = unitOf(ex); build(); }
       addText();
       if (setup) setup.refresh();
+      renderPlog();
       cur = hintFor(dayId, ex);
       hintEl.textContent = cur.text;
       tryEl.replaceChildren();
@@ -927,6 +1046,7 @@ button { cursor: pointer; }
       if (sg) {
         tryEl.className = "try" + (sg.kind === "add" ? " add" : "");
         tryEl.append(h("b", { text: sg.text }));
+        if (sg.pl) tryEl.append(h("span", { "class": "why", text: "Plates" + (ex.perSide ? " per side" : "") + ": " + sg.pl }));
         if (sg.note) tryEl.append(h("span", { "class": "why", text: sg.note }));
       }
       grid.querySelectorAll("input[data-ph]").forEach(function (i) { i.placeholder = phFor(i.getAttribute("data-ph")); });
@@ -936,6 +1056,7 @@ button { cursor: pointer; }
     if (ex.warm) planRows.push(h("dt", { text: "Warm-up" }), h("dd", { text: (ex.warm.bw ? "Bodyweight" : (ex.warm.label || ex.warm.pct + "% of your working weight")) + ", " + ex.warm.r + " reps" + (ex.perLeg ? " per leg" : "") }));
     if (ex.drop) planRows.push(h("dt", { text: "Drop set" }), h("dd", { text: "Right after set 3, cut the weight by about 20-25% and go to failure with no rest. Log it in row D. It does not count toward adding weight." }));
     if (ex.partial) planRows.push(h("dt", { text: "Range" }), h("dd", { text: "Bottom half only. If it ever feels too easy, add weight by the same rule." }));
+    if (ex.load === "stack") planRows.push(h("dt", { text: "Stack" }), h("dd", { text: "kg only, 5 kg steps. Suggestions snap to the stack." }));
     planRows.push(h("dt", { text: "Add" }), addDd);
 
     var isOpen = !!swapOpen[key];
@@ -968,7 +1089,9 @@ button { cursor: pointer; }
       setup ? setup.el : null,
       hintEl,
       tryEl,
+      trayEl(),
       grid,
+      plog,
       bar,
       box
     );
@@ -1042,7 +1165,6 @@ button { cursor: pointer; }
     $("#savebtn").disabled = saving || t.n === 0;
   }
 
-  /* Called when saved sessions change: refresh the last-session line, the suggestion and the placeholders in place. */
   function updateHints() {
     document.querySelectorAll(".ex").forEach(function (el) { if (el._refresh) el._refresh(); });
   }
@@ -1077,7 +1199,6 @@ button { cursor: pointer; }
       );
       if (isOpen) {
         var bodyEl = h("div", { "class": "sessbody" });
-        /* Planned exercises first, then anything swapped in that day. */
         var keys = Object.keys(s.sets || {}), order = [];
         if (day) day.ex.forEach(function (e) { if (keys.indexOf(e.id) >= 0) order.push(e.id); });
         keys.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
@@ -1165,7 +1286,7 @@ button { cursor: pointer; }
       saving = false;
       clearTimeout(draftTimer);
       lsDel("splitlog.draft." + id);
-      draft = newDraft();      /* drops the swaps: the planned exercises come back */
+      draft = newDraft();
       swapOpen = {};
       loadDraft();
       renderDay();
@@ -1256,5 +1377,4 @@ button { cursor: pointer; }
   initStore();
 })();
 </script>
-
 </body></html>
