@@ -180,7 +180,7 @@ tr.gymrow td{background:var(--soft)}
     <div class="split" id="split"></div>
   </div>
   <div id="logwrap" hidden style="flex-direction:column;gap:12px">
-    <button class="btn" id="close-log" style="align-self:flex-start">‹ Back to split</button>
+    <button class="btn fill" id="close-log" style="align-self:flex-start;position:sticky;top:72px;z-index:4;font-size:18px">‹ Back to split</button>
     <div id="gymlog" title="Split Log"><p><a href="https://claude.ai/artifact/QppvFhtC25e2JsqQJ7cCPA">Open Split Log</a> to log your sets.</p></div>
   </div>
 </section>
@@ -545,7 +545,13 @@ function renderGym(){
 }
 async function openLog(){
   $('#gymhome').hidden=true;$('#logwrap').hidden=false;$('#logwrap').style.display='flex';
-  if(gymEmbed||!window.claude||!window.claude.use)return;
+  if(gymEmbed)return;
+  /* On your own site (GitHub Pages) there is no claude.ai: load split-log.html from the same folder. */
+  if(!window.claude||!window.claude.use){
+    gymEmbed='frame';
+    $('#gymlog').innerHTML='<iframe src="split-log.html" title="Split Log" style="width:100%;height:100%;border:3px solid currentColor;display:block"></iframe>';
+    return;
+  }
   gymEmbed='pending';
   try{const e=await window.claude.use('embed');
     gymEmbed=e&&e.render?await e.render($('#gymlog'),{server:'Artifacts',tool:'render_artifact',input:{slug:'https://claude.ai/artifact/QppvFhtC25e2JsqQJ7cCPA'}}):null}catch(x){gymEmbed=null}
