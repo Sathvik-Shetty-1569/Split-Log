@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily goals</title>
+<meta name="claude:search" content="A personal daily goal tracker with morning, afternoon and evening checklists that can only be ticked inside each goal's time window. It shows one goal card at a time, a scrubbable progress graph by day, week, month and year with remarks, a monthly heatmap of complete days, weekday and Sunday timetables, and a gym split. Black and white block design, like a habit tracker or planner app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--soft:light-dark(#f0f0f0,#1c1c1c);--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.blk{font-weight:850;font-stretch:115%;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:26px}h3{font-size:20px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+nav{background:var(--ink);color:var(--bg);display:none;flex-direction:column;padding:22px 0;gap:2px}
+nav .brand{font-size:30px;padding:0 20px 22px;line-height:.95}
+nav a{display:block;padding:12px 20px;color:inherit;text-decoration:none;font-weight:850;font-stretch:115%;font-size:21px;border-left:8px solid transparent}
+nav a[aria-current=page]{border-left-color:var(--red);background:color-mix(in srgb,var(--bg) 14%,transparent)}
+nav .foot{margin-top:auto;padding:16px 20px;font-size:13px;opacity:.7}
+nav.open{display:flex;position:fixed;inset:0 20% 0 0;z-index:20;overflow:auto}
+.shade{display:none;position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:19}.shade.on{display:block}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:4px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:5}
+.top b{font-weight:850;font-stretch:115%;font-size:22px}
+.btn{border:3px solid var(--ink);background:var(--bg);padding:8px 14px;min-height:44px;font-weight:800;font-stretch:112%}
+.btn.on,.btn.fill{background:var(--ink);color:var(--bg)}
+main{padding:22px 16px 80px;max-width:940px;width:100%}
+main>section{display:flex;flex-direction:column;gap:18px}
+.lead{color:var(--mute);margin:6px 0 0}
+@media(min-width:820px){.app{grid-template-columns:240px minmax(0,1fr)}nav{display:flex;position:sticky;top:0;height:100vh}.top{display:none}main{padding:36px 40px 80px}}
+</style>
+<div class="shade" id="shade"></div>
+<div class="app">
+<nav id="nav" aria-label="Sections">
+  <div class="brand blk">Daily<br>goals</div>
+  <a href="#goals">Goals</a>
+  <a href="#graph">Graph</a>
+  <a href="#heatmap">Heatmap</a>
+  <a href="#timetable">Timetable</a>
+  <a href="#gym">Gym</a>
+  <div class="foot" id="syncnote">Loading saved days…</div>
+</nav>
+<div>
+<div class="top"><b id="toptitle">Goals</b><button class="btn" id="menu" aria-expanded="false" aria-controls="nav">Menu</button></div>
+<main>
+
+<style>
+.strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border:3px solid var(--ink)}
+.strip div{padding:8px 10px;border-right:3px solid var(--ink);font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2}
+.strip div:last-child{border-right:0}
+.strip small{display:block;font-weight:500;font-stretch:100%;font-size:13px;color:var(--mute)}
+.strip .now{background:var(--ink);color:var(--bg)}.strip .now small{color:inherit;opacity:.75}
+.card{border:4px solid var(--ink)}
+.card>header{background:var(--ink);color:var(--bg);padding:16px 18px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.card>header h2{font-size:clamp(30px,6vw,44px)}
+.card>header span{font-weight:800;font-stretch:112%}
+.g{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;background:var(--bg);border:0;border-top:3px solid var(--ink);padding:14px 18px;min-height:68px}
+.card>header+.g,.card>header+div>.g:first-child{border-top:0}
+.g .box{width:40px;height:40px;border:4px solid var(--ink);display:grid;place-items:center}
+.g .box svg{width:24px;height:24px}
+.g b{display:block;font-weight:850;font-stretch:112%;font-size:19px;line-height:1.15}
+.g small{display:block;color:var(--mute);font-size:14px}
+.g.done .box{background:var(--ink);color:var(--bg)}
+.g.missed b{text-decoration:line-through;color:var(--mute)}.g.missed .box{border-color:var(--red);color:var(--red)}
+.g.locked .box,.g.wait .box{border-style:dashed}
+.g.open{cursor:pointer}.g.open:hover .box{background:var(--soft)}
+.g:disabled{cursor:default;color:inherit}
+.ask{padding:18px;display:flex;flex-direction:column;gap:12px}
+.ask .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ask .btn{min-height:64px;text-align:left}
+.ask .btn small{display:block;font-weight:500;font-stretch:100%;font-size:14px}
+.note{padding:12px 18px;border-top:3px solid var(--ink);font-size:14px;color:var(--mute)}
+.note.warn{color:var(--red);font-weight:700}
+.toggle{display:flex;gap:10px;align-items:center;padding:12px 18px;border-top:3px solid var(--ink);font-size:15px;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--ink)}
+.extras{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:360px}
+.panel{border:3px solid var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.panel label{font-weight:850;font-stretch:112%}
+.hm{display:flex;gap:8px;align-items:center}
+.hm input{width:76px;height:48px;border:3px solid var(--ink);background:var(--bg);text-align:center;font-size:18px;font-weight:700}
+textarea{width:100%;min-height:76px;border:3px solid var(--ink);background:var(--bg);padding:10px;font-size:16px;resize:vertical}
+.big{font-size:44px;font-weight:900;font-stretch:115%;line-height:1}
+.red{color:var(--red)}.mute{color:var(--mute)}
+</style>
+<section id="v-goals">
+  <div><h1 id="h-day">Today</h1><p class="lead" id="h-sub"></p></div>
+  <div class="strip" id="strip"></div>
+  <div id="card"></div>
+  <div class="extras" id="extras">
+    <div class="panel">
+      <span class="blk">Score</span>
+      <span class="big" id="score-now">–</span>
+      <small class="mute" id="score-note"></small>
+    </div>
+  </div>
+</section>
+
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:0;border:3px solid var(--ink);width:max-content;max-width:100%}
+.seg button{border:0;border-right:3px solid var(--ink);background:var(--bg);padding:8px 16px;min-height:44px;font-weight:800;font-stretch:112%}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--ink);color:var(--bg)}
+.pager{display:flex;align-items:center;gap:10px}.pager b{flex:1;text-align:center;font-weight:850;font-stretch:112%;font-size:20px}
+.pager .btn{width:52px;padding:0;font-size:22px}
+#chart{width:100%;height:260px;display:block;border:3px solid var(--ink);touch-action:pan-y;cursor:crosshair}
+.read{border:3px solid var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.read .top2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.read p{margin:0}
+</style>
+<section id="v-graph" hidden>
+  <div><h1>Graph</h1><p class="lead">Drag or move across the graph to read each point and its remark.</p></div>
+  <div class="seg" id="g-mode"><button data-m="day">Day</button><button data-m="week" class="on">Week</button><button data-m="month">Month</button><button data-m="year">Year</button></div>
+  <div class="pager"><button class="btn" id="g-prev" aria-label="Previous">‹</button><b id="g-label"></b><button class="btn" id="g-next" aria-label="Next">›</button></div>
+  <svg id="chart" role="img" aria-label="Score graph"></svg>
+  <div class="read" id="readout"></div>
+</section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dh{font-size:13px;color:var(--mute);font-weight:700;text-align:center}
+.cal button{aspect-ratio:1;border:2px solid var(--ink);display:flex;align-items:flex-start;justify-content:flex-start;padding:4px 6px;font-weight:800;font-size:14px;background:var(--bg)}
+.cal button.none{border-style:dashed;border-color:var(--mute);color:var(--mute)}
+.cal button.today{outline:3px solid var(--red);outline-offset:1px}
+.cal .pad{visibility:hidden}
+.years{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.years .cal{gap:2px}.years .cal button{padding:0;font-size:0;border-width:1px}
+.years h3{margin-bottom:6px}
+.legend{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.legend i{width:28px;height:18px;border:2px solid var(--ink);display:block}
+</style>
+<section id="v-heatmap" hidden>
+  <div><h1>Heatmap</h1><p class="lead">Darker means more goals done. Solid black is a perfect day.</p></div>
+  <div class="seg" id="h-mode"><button data-m="month" class="on">Month</button><button data-m="year">Year</button></div>
+  <div class="pager"><button class="btn" id="h-prev" aria-label="Previous">‹</button><b id="h-label"></b><button class="btn" id="h-next" aria-label="Next">›</button></div>
+  <div id="heat"></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;border:3px solid var(--ink)}
+th,td{text-align:left;padding:9px 12px;border-bottom:2px solid var(--ink);vertical-align:top}
+th{background:var(--ink);color:var(--bg);font-weight:850;font-stretch:112%}
+td:first-child{white-space:nowrap;font-weight:800;font-stretch:112%;width:1%}
+td small{display:block;color:var(--mute);font-size:14px}
+tr.gymrow td{background:var(--soft)}
+.tt{display:flex;flex-direction:column;gap:10px}
+</style>
+<section id="v-timetable" hidden>
+  <div><h1>Timetable</h1><p class="lead">Two Monday–Saturday versions, depending on when you go to the gym, plus Sunday.</p></div>
+  <div class="seg" id="t-mode"><button data-m="solo" class="on">Mon–Sat · gym 1:00</button><button data-m="partner">Mon–Sat · gym 4:00</button><button data-m="sun">Sunday</button></div>
+  <div class="tt" id="tt"></div>
+</section>
+
+<style>
+#gymlog{height:calc(100vh - 170px);min-height:560px}
+.split{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.split article{border:3px solid var(--ink)}
+.split article.today{border-width:5px;border-color:var(--red)}
+.split header{background:var(--ink);color:var(--bg);padding:10px 14px;display:flex;justify-content:space-between;gap:8px}
+.split header b{font-weight:850;font-stretch:112%;font-size:20px}
+.split ul{list-style:none;margin:0;padding:6px 14px 12px}
+.split li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--soft)}
+.split li span:last-child{font-weight:800;white-space:nowrap}
+</style>
+<section id="v-gym" hidden>
+  <div><h1>Gym</h1><p class="lead">Upper, Lower, Arms, Push, Pull, Legs. Sunday is rest.</p></div>
+  <div id="gymhome" style="display:flex;flex-direction:column;gap:18px">
+    <button class="btn fill" id="open-log" style="align-self:flex-start;font-size:20px;min-height:56px;padding:0 22px">Open Split Log ›</button>
+    <div class="split" id="split"></div>
+  </div>
+  <div id="logwrap" hidden style="flex-direction:column;gap:12px">
+    <button class="btn" id="close-log" style="align-self:flex-start">‹ Back to split</button>
+    <div id="gymlog" title="Split Log"><p><a href="https://claude.ai/artifact/QppvFhtC25e2JsqQJ7cCPA">Open Split Log</a> to log your sets.</p></div>
+  </div>
+</section>
+
+</main>
+</div>
+</div>
+<style>.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-weight:700;z-index:30;max-width:calc(100vw - 32px)}</style>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const minOf=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
+const nowMin=()=>minOf(Date.now());
+const todayKey=()=>key(new Date());
+const tm=m=>{m=((m%1440)+1440)%1440;let h=Math.floor(m/60);const ap=h<12?'am':'pm';h=h%12||12;return h+':'+pad(m%60)+' '+ap};
+const hm=s=>{const[a,b]=s.split(':').map(Number);return a*60+b};
+const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const longDate=k=>{const d=parseKey(k);return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]};
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 12l5 5L20 6"/></svg>';
+const CROSS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
+
+/* ---------- goals ---------- */
+/* win = [first minute it can be ticked, last minute] — the end is the block's finish + 10 minutes. */
+const SLEEP_FROM=hm('23:00'), WAKE_FROM=hm('7:00'), WAKE_TO=hm('7:10');
+const COMM={1:'HR / behavioral answers out loud',2:'Project defense (NEXUS / VIGIL / AI Evaluator), cold',3:'HR / behavioral answers out loud',4:'HR / behavioral answers out loud',5:'Project defense, cold',6:'Job applications + outreach batch'};
+const G={
+  wake:{id:'wake',name:'Wake up at 7',auto:'wake'},
+  dsa:{id:'dsa',name:'DSA',win:[hm('7:25'),hm('9:40')],time:'7:25–9:30'},
+  bath:{id:'bath',name:'Bath',win:[hm('9:30'),hm('9:55')],time:'9:30–9:45'},
+  breakfast:{id:'breakfast',name:'Breakfast + reading',win:[hm('9:45'),hm('10:25')],time:'9:45–10:15'},
+  ai1:{id:'ai1',name:'AI prep — block 1',win:[hm('10:15'),hm('12:55')],time:'10:15–12:45'},
+  gym:{id:'gym',name:'Gym'},post:{id:'post',name:'Post-workout: rinse + shake'},rest:{id:'rest',name:'Rest'},ai2:{id:'ai2',name:'AI prep — block 2'},
+  comm:{id:'comm',name:'Communication',win:[hm('18:30'),hm('19:25')],time:'6:30–7:15'},
+  recall:{id:'recall',name:'Recall + plan',win:[hm('19:15'),hm('19:55')],time:'7:15–7:45'},
+  sleep:{id:'sleep',name:'Sleep by 11',auto:'sleep'},
+  sdsa:{id:'dsa',name:'DSA revision',win:[hm('7:25'),hm('8:40')],time:'7:25–8:30'},
+  sbath:{id:'bath',name:'Bath + breakfast',win:[hm('8:30'),hm('9:25')],time:'8:30–9:15'},
+  review:{id:'review',name:'Week review or revision',win:[hm('9:15'),hm('12:25')],time:'9:15–12:15'}
+};
+const SHIFT={
+  solo:{label:'Gym at 1:00 (alone)',times:{gym:'1:00–2:15',post:'2:15–2:45',rest:'3:30–3:50 · after lunch 2:45–3:30',ai2:'3:50–6:15'},order:['gym','post','rest','ai2']},
+  partner:{label:'Gym at 4:00 (with partner)',times:{rest:'1:30–1:50 · after lunch 12:45–1:30',ai2:'1:50–3:45',gym:'4:00–5:30 · get ready 3:45',post:'5:30–6:00'},order:['rest','ai2','gym','post']}
+};
+function sections(k){
+  const D=peek(k)||{},dw=parseKey(k).getDay();
+  if(dw===0) return [{id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:25'),goals:[G.wake,G.sdsa,G.sbath,G.review]}];
+  const sh=SHIFT[D.gym||'solo'];
+  return [
+    {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:55'),goals:[G.wake,G.dsa,G.bath,G.breakfast,G.ai1]},
+    {id:'afternoon',label:'Afternoon',from:hm('12:45'),to:hm('18:30'),goals:sh.order.map(i=>G[i])},
+    {id:'evening',label:'Evening',from:hm('18:30'),to:SLEEP_FROM-1,goals:[G.comm,G.recall,G.sleep]}
+  ];
+}
+const allGoals=k=>sections(k).flatMap(s=>s.goals);
+
+/* ---------- storage ---------- */
+const LS='goaltracker.days';
+let days={},col=null,ready=false,dirty={},chain={};
+try{days=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){days={}}
+function day(k){if(!days[k])days[k]={key:k,ticks:{},opens:[],gym:null,screen:null,remark:'',nightUse:false};const D=days[k];D.ticks=D.ticks||{};D.opens=D.opens||[];return D}
+const peek=k=>days[k];
+function cache(){try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}}
+function save(k){
+  dirty[k]=true;cache();
+  if(!ready||!col)return;
+  const doc=JSON.parse(JSON.stringify(days[k]));
+  chain[k]=(chain[k]||Promise.resolve()).then(()=>col.doc('d'+k).set(doc)).then(()=>{if(JSON.stringify(days[k])===JSON.stringify(doc))delete dirty[k]}).catch(()=>toast('Could not save to your account. Kept on this device.'));
+}
+function flush(){Object.keys(dirty).forEach(save)}
+function recordOpen(){
+  const now=Date.now(),k=todayKey(),D=day(k),last=D.opens[D.opens.length-1];
+  if(!last||now-last>60000){D.opens.push(now);if(D.opens.length>80)D.opens=D.opens.slice(-80);save(k)}
+}
+async function initStore(){
+  let db=null,uid=null;
+  try{if(window.claude&&window.claude.use){db=await window.claude.use('db');const u=db&&await window.claude.use('user');uid=u?await u.id():null}}catch(e){db=null}
+  if(!db||!uid){ready=true;$('#syncnote').textContent='Saved on this device only.';render();return}
+  col=db.collection('data/users/'+uid);
+  const timer=setTimeout(()=>{$('#syncnote').textContent='Cannot reach saved days yet.'},10000);
+  col.orderBy('key','desc').limit(800).onSnapshot(snap=>{
+    const first=!snap.metadata.fromCache&&!ready;
+    snap.docs.forEach(d=>{const x=JSON.parse(JSON.stringify(d.data()||{}));if(!x.key)return;
+      if(!dirty[x.key]){days[x.key]=x;return}
+      if(first){const L=day(x.key);L.opens=[...new Set([...(x.opens||[]),...L.opens])].sort((p,q)=>p-q).slice(-80);L.ticks=Object.assign({},x.ticks||{},L.ticks);
+        if(!L.gym&&x.gym)L.gym=x.gym;if(L.screen==null&&x.screen!=null)L.screen=x.screen;if(!L.remark&&x.remark)L.remark=x.remark;L.nightUse=L.nightUse||!!x.nightUse}});
+    cache();
+    if(!snap.metadata.fromCache&&!ready){ready=true;clearTimeout(timer);$('#syncnote').textContent='Saved to your account.';flush()}
+    render();
+  },()=>{clearTimeout(timer);$('#syncnote').textContent='Saved days are not available right now.'});
+}
+
+/* ---------- status of one goal on one day ---------- */
+/* done · open (can tick now) · locked (not yet) · wait (decided later) · missed · future */
+function stat(k,g){
+  const T=todayKey(),isT=k===T,nm=nowMin(),D=peek(k)||{ticks:{},opens:[]};
+  if(k>T)return'future';
+  const opens=D.opens||[];
+  if(g.auto==='wake'){
+    if(opens.some(t=>{const m=minOf(t);return m>=WAKE_FROM&&m<=WAKE_TO}))return'done';
+    return isT&&nm<=WAKE_TO?'wait':'missed';
+  }
+  if(g.auto==='sleep'){
+    const nk=key(addDays(parseKey(k),1)),N=peek(nk);
+    if(opens.some(t=>minOf(t)>=SLEEP_FROM))return'missed';
+    if(N){if(N.nightUse||(N.opens||[]).some(t=>minOf(t)<WAKE_FROM))return'missed';if((N.opens||[]).some(t=>minOf(t)>=WAKE_FROM))return'done'}
+    return isT||nk===T?'wait':'missed';
+  }
+  if(D.ticks&&D.ticks[g.id])return'done';
+  if(!isT)return'missed';
+  if(!g.win)return'open';
+  if(nm<g.win[0])return'locked';
+  return nm<=g.win[1]?'open':'missed';
+}
+const resolved=(k,g)=>{const s=stat(k,g);return s==='done'||(g.auto==='sleep'&&s==='wait')};
+function firstKey(){const ks=Object.keys(days).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();return ks[0]||todayKey()}
+function score(k){
+  if(k>todayKey()||k<firstKey())return null;
+  const gs=allGoals(k),D=peek(k)||{};
+  const done=gs.filter(g=>stat(k,g)==='done');
+  const missed=gs.filter(g=>stat(k,g)==='missed');
+  const pct=Math.round(done.length/gs.length*100);
+  return{k,pct,score:pct,done:done.length,total:gs.length,missed:missed.map(g=>g.name),remark:D.remark||''};
+}
+
+/* ---------- home: one card at a time ---------- */
+function detail(k,g,s){
+  const sh=SHIFT[(peek(k)||{}).gym||'solo'];
+  const t=g.time||(sh.times[g.id]||'');
+  const D=peek(k)||{ticks:{}};
+  if(g.auto==='wake'){const o=(D.opens||[]).find(x=>{const m=minOf(x);return m>=WAKE_FROM&&m<=WAKE_TO});
+    return s==='done'?'Opened at '+tm(minOf(o)):s==='wait'?'Ticks itself when you open this app between 7:00 and 7:10':'App not opened between 7:00 and 7:10'}
+  if(g.auto==='sleep')return s==='done'?'App not opened from 11:00 pm to 7:00 am':s==='missed'?'Phone used during sleep hours':'Lights out at 11:00. Opening the app before 7:00 am crosses this';
+  if(s==='done')return t+' · done at '+tm(minOf(D.ticks[g.id]));
+  if(s==='locked')return t+' · opens at '+tm(g.win[0]);
+  if(s==='open')return t+(g.win?' · tick by '+tm(g.win[1]):'');
+  return t+' · missed';
+}
+function rowHTML(k,g,extra){
+  const s=stat(k,g),D=peek(k)||{ticks:{}};
+  const canUntick=s==='done'&&!g.auto&&k===todayKey()&&(!g.win||nowMin()<=g.win[1]);
+  const live=s==='open'||canUntick;
+  let sub=detail(k,g,s);if(extra)sub=esc(extra)+' · '+esc(sub);else sub=esc(sub);
+  return '<button class="g '+s+'" data-g="'+g.id+'" '+(live?'':'disabled ')+'aria-pressed="'+(s==='done')+'"><span class="box">'+(s==='done'?CHECK:s==='missed'?CROSS:'')+'</span><span><b>'+esc(g.name)+'</b><small>'+sub+'</small></span></button>';
+}
+function currentSection(k){
+  const nm=nowMin();
+  return sections(k).find(s=>nm<=s.to&&!s.goals.every(g=>resolved(k,g)))||null;
+}
+function renderHome(){
+  const k=todayKey(),D=day(k),dw=parseKey(k).getDay(),nm=nowMin();
+  $('#h-day').textContent=longDate(k);
+  $('#h-sub').textContent=dw===0?'Sunday: morning goals only.':'Monday–Saturday goals.';
+  const secs=sections(k),cur=currentSection(k);
+  const strip=$('#strip');strip.style.setProperty('--n',secs.length);
+  strip.innerHTML=secs.map(s=>{
+    const d=s.goals.filter(g=>stat(k,g)==='done').length;
+    const cls=cur&&cur.id===s.id?'now':'';
+    const state=s.goals.every(g=>resolved(k,g))?'Done':nm>s.to?'Closed':cur&&cur.id===s.id?'Now':'Later';
+    return '<div class="'+cls+'">'+s.label+'<small>'+d+'/'+s.goals.length+' · '+state+'</small></div>';
+  }).join('');
+  let h='';
+  const night=nm>=SLEEP_FROM||nm<WAKE_FROM;
+  if(night){
+    const yk=nm<WAKE_FROM?key(addDays(parseKey(k),-1)):k;
+    strip.innerHTML='';strip.hidden=true;
+    h='<div class="card"><header><h2>See you at 7:00</h2><span>Sleep hours</span></header>'+
+      '<div class="note warn">Sleep goal crossed: the app was opened at '+tm(nm)+', inside 11:00 pm – 7:00 am.</div>'+
+      '<div class="note">'+longDate(yk)+' is closed. Your morning goals open at 7:00 am.</div></div>';
+    $('#card').innerHTML=h;renderScore(yk);return;
+  }
+  strip.hidden=false;
+  if(!cur){
+    const sc=score(k);
+    h='<div class="card"><header><h2>Day done</h2><span>'+(sc?sc.done+'/'+sc.total:'')+'</span></header><div class="note">'+(dw===0?'Rest of Sunday is yours.':'Sleep is checked tomorrow morning. Lights out by 11:00.')+'</div></div>';
+  }else{
+    h='<div class="card"><header><h2>'+cur.label+'</h2><span>'+tm(cur.from)+' – '+tm(cur.to)+'</span></header>';
+    if(nm<WAKE_FROM&&cur.id==='morning')h+='<div class="note warn">Sleep hours. Opening the app before 7:00 counts as phone use at night.</div>';
+    if(cur.id==='afternoon'&&!D.gym){
+      h+='<div class="ask"><b class="blk">Is your gym partner coming today?</b><div class="row"><button class="btn fill" data-gymset="partner">Yes, gym at 4:00<small>AI block 2 first, 1:50–3:45</small></button><button class="btn" data-gymset="solo">No, gym at 1:00<small>Gym first, AI block 2 3:50–6:15</small></button></div></div>';
+    }else{
+      if(cur.id==='afternoon')h+='<div class="note">'+esc(SHIFT[D.gym].label)+' · <button class="btn" style="min-height:36px;padding:2px 10px" data-gymset="'+(D.gym==='solo'?'partner':'solo')+'">Switch</button> · no time limit on these ticks</div>';
+      h+='<div>'+cur.goals.map(g=>rowHTML(k,g,g.id==='comm'?COMM[dw]:'')).join('')+'</div>';
+      if(cur.id==='evening'){
+        const left=secs.find(s=>s.id==='afternoon').goals.filter(g=>stat(k,g)==='open');
+        if(left.length)h+='<div class="note">Still open from the afternoon</div>'+left.map(g=>rowHTML(k,g)).join('');
+      }
+      if(cur.id==='morning'){
+        const yk=key(addDays(parseKey(k),-1)),ys=score(yk)?stat(yk,G.sleep):null;
+        h+='<div class="note">Last night: '+(ys==='done'?'slept on time':ys==='missed'?'phone used in sleep hours':ys?'checking':'no record')+'</div>';
+      }
+    }
+    h+='</div>';
+  }
+  $('#card').innerHTML=h;
+  renderScore(k);
+}
+function renderScore(k){
+  const sc=score(k);
+  $('#score-now').textContent=sc?sc.score:'–';
+  $('#score-note').textContent=sc?longDate(k)+' · '+sc.done+' of '+sc.total+' goals':'';
+}
+$('#card').addEventListener('click',e=>{
+  const set=e.target.closest('[data-gymset]');
+  if(set){const k=todayKey();day(k).gym=set.dataset.gymset;save(k);render();return}
+  const b=e.target.closest('button.g');if(!b||b.disabled)return;
+  const k=todayKey(),g=allGoals(k).find(x=>x.id===b.dataset.g);if(!g)return;const s=stat(k,g),D=day(k);
+  if(s==='open')D.ticks[g.id]=Date.now();else if(s==='done')delete D.ticks[g.id];else return;
+  save(k);render();
+});
+
+/* ---------- graph ---------- */
+let gMode='week',gAnchor=new Date(),gPts=[],gIdx=-1,editing=false;
+function series(){
+  const a=gAnchor;
+  if(gMode==='day'){
+    const k=key(a),D=peek(k)||{ticks:{},opens:[]},gs=allGoals(k);
+    const ev=[];
+    gs.forEach(g=>{
+      if(g.auto==='wake'){const o=(D.opens||[]).find(x=>{const m=minOf(x);return m>=WAKE_FROM&&m<=WAKE_TO});if(o)ev.push({m:minOf(o),n:g.name})}
+      else if(D.ticks&&D.ticks[g.id])ev.push({m:minOf(D.ticks[g.id]),n:g.name});
+    });
+    ev.sort((x,y)=>x.m-y.m);
+    const pts=[{f:0,v:0,lab:'5:00 am',n:'Start of day',k}];let c=0;
+    ev.forEach(e=>{c++;pts.push({f:(e.m-300)/(1440-300),v:Math.round(c/gs.length*100),lab:tm(e.m),n:e.n,k,c})});
+    return{label:longDate(k),pts,ticks:[300,720,1080,1440].map(m=>({f:(m-300)/1140,l:tm(m).replace(':00','')})),day:true,total:gs.length};
+  }
+  if(gMode==='week'){
+    const mon=addDays(a,-((a.getDay()+6)%7));
+    const pts=[...Array(7)].map((_,i)=>{const d=addDays(mon,i),k=key(d),s=score(k);return{f:i/6,v:s?s.score:null,lab:DOW[d.getDay()].slice(0,3),k,s}});
+    return{label:mon.getDate()+' '+MON[mon.getMonth()]+' – '+addDays(mon,6).getDate()+' '+MON[addDays(mon,6).getMonth()],pts,ticks:pts.map(p=>({f:p.f,l:p.lab}))};
+  }
+  if(gMode==='month'){
+    const y=a.getFullYear(),m=a.getMonth(),n=new Date(y,m+1,0).getDate();
+    const pts=[...Array(n)].map((_,i)=>{const k=key(new Date(y,m,i+1)),s=score(k);return{f:i/(n-1),v:s?s.score:null,lab:(i+1)+' '+MON[m],k,s}});
+    return{label:MON[m]+' '+y,pts,ticks:[0,9,19,n-1].map(i=>({f:i/(n-1),l:String(i+1)}))};
+  }
+  const y=a.getFullYear();
+  const pts=MON.map((mn,m)=>{const n=new Date(y,m+1,0).getDate();const ss=[];for(let i=1;i<=n;i++){const s=score(key(new Date(y,m,i)));if(s)ss.push(s)}
+    const avg=ss.length?Math.round(ss.reduce((t,s)=>t+s.score,0)/ss.length):null;
+    const worst=ss.slice().sort((p,q)=>p.score-q.score)[0];
+    return{f:m/11,v:avg,lab:mn+' '+y,ss,worst,perfect:ss.filter(s=>s.score===100).length}});
+  return{label:String(y),pts,ticks:pts.filter((_,i)=>i%3===0).map(p=>({f:p.f,l:p.lab.slice(0,3)}))};
+}
+let gData=null;
+function drawChart(){
+  const svg=$('#chart');gData=series();$('#g-label').textContent=gData.label;
+  const W=svg.clientWidth||600,H=svg.clientHeight||260,L=40,R=16,T=16,B=32,w=W-L-R,h=H-T-B;
+  const X=f=>L+f*w,Y=v=>T+h-(v/100)*h;
+  let s='';
+  [0,50,100].forEach(v=>{s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="currentColor" stroke-opacity="'+(v===100?.5:.15)+'" stroke-width="'+(v===100?2:1)+'"/><text x="'+(L-8)+'" y="'+(Y(v)+5)+'" text-anchor="end" font-size="13" fill="currentColor" opacity=".6">'+v+'</text>'});
+  gData.ticks.forEach(t=>{s+='<text x="'+X(t.f)+'" y="'+(H-10)+'" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">'+esc(t.l)+'</text>'});
+  let d='',pen=false;
+  gData.pts.forEach(p=>{if(p.v==null){pen=false;return}d+=(pen?'L':'M')+X(p.f)+' '+Y(p.v)+' ';pen=true});
+  if(gData.day&&gData.pts.length){const last=gData.pts[gData.pts.length-1];d+='L'+X(1)+' '+Y(last.v)}
+  s+='<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>';
+  gData.pts.forEach((p,i)=>{if(p.v==null)return;s+='<rect x="'+(X(p.f)-5)+'" y="'+(Y(p.v)-5)+'" width="10" height="10" fill="'+(p.v===100?'#e4002b':'currentColor')+'"/>'});
+  if(gIdx>=0&&gData.pts[gIdx]){const p=gData.pts[gIdx];s+='<line x1="'+X(p.f)+'" x2="'+X(p.f)+'" y1="'+T+'" y2="'+(T+h)+'" stroke="#e4002b" stroke-width="3"/>';if(p.v!=null)s+='<rect x="'+(X(p.f)-8)+'" y="'+(Y(p.v)-8)+'" width="16" height="16" fill="#e4002b"/>'}
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=s;gPts=gData.pts;
+  svg._geo={L,w};
+}
+function readout(){
+  const el=$('#readout');
+  if(gIdx<0||!gPts[gIdx]){el.innerHTML='<p class="mute">Move across the graph to read a point.</p>';return}
+  const p=gPts[gIdx];
+  if(gMode==='day'){el.innerHTML='<div class="top2"><h3>'+esc(p.lab)+'</h3><span class="big">'+p.v+'%</span></div><p>'+esc(p.n)+(p.c?' · goal '+p.c+' of '+gData.total:'')+'</p>';return}
+  if(gMode==='year'){
+    el.innerHTML='<div class="top2"><h3>'+esc(p.lab)+'</h3><span class="big">'+(p.v==null?'–':p.v)+'</span></div>'+(p.v==null?'<p class="mute">No days recorded.</p>':'<p>'+p.ss.length+' days recorded · '+p.perfect+' perfect</p>'+(p.worst?'<p><b>Lowest:</b> '+esc(longDate(p.worst.k))+' ('+p.worst.score+')'+(p.worst.remark?' — '+esc(p.worst.remark):'')+'</p>':''));return}
+  const s=p.s;
+  if(!s){el.innerHTML='<div class="top2"><h3>'+esc(longDate(p.k))+'</h3><span class="big">–</span></div><p class="mute">No record for this day.</p>';return}
+  let h='<div class="top2"><h3>'+esc(longDate(p.k))+'</h3><span class="big">'+s.score+'</span></div>';
+  h+='<p>'+s.done+' of '+s.total+' goals</p>';
+  if(s.missed.length)h+='<p><b>Missed:</b> '+esc(s.missed.join(', '))+'</p>';
+  if(editing)h+='<textarea id="r-edit">'+esc(s.remark)+'</textarea><div style="display:flex;gap:8px"><button class="btn fill" id="r-save">Save remark</button><button class="btn" id="r-cancel">Cancel</button></div>';
+  else h+='<p><b>Remark:</b> '+(s.remark?esc(s.remark):'<span class="mute">none</span>')+'</p><div><button class="btn" id="r-edit-btn">'+(s.remark?'Edit remark':'Add remark')+'</button></div>';
+  el.innerHTML=h;
+}
+function pick(ev){
+  const svg=$('#chart'),r=svg.getBoundingClientRect(),g=svg._geo;if(!g||!gPts.length)return;
+  const f=Math.max(0,Math.min(1,(ev.clientX-r.left-g.L)/g.w));
+  let best=0,bd=9;gPts.forEach((p,i)=>{const dd=Math.abs(p.f-f);if(dd<bd){bd=dd;best=i}});
+  if(best!==gIdx){gIdx=best;editing=false;drawChart();readout()}
+}
+$('#chart').addEventListener('pointermove',pick);$('#chart').addEventListener('pointerdown',pick);
+$('#g-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gMode=b.dataset.m;[...$('#g-mode').children].forEach(x=>x.classList.toggle('on',x===b));gIdx=-1;editing=false;renderGraph()});
+function shift(dir){const a=new Date(gAnchor);if(gMode==='day')a.setDate(a.getDate()+dir);else if(gMode==='week')a.setDate(a.getDate()+7*dir);else if(gMode==='month'){a.setDate(1);a.setMonth(a.getMonth()+dir)}else a.setFullYear(a.getFullYear()+dir);gAnchor=a;gIdx=-1;editing=false;renderGraph()}
+$('#g-prev').addEventListener('click',()=>shift(-1));$('#g-next').addEventListener('click',()=>shift(1));
+$('#readout').addEventListener('click',e=>{
+  const p=gPts[gIdx];if(!p)return;
+  if(e.target.id==='r-edit-btn'){editing=true;readout();const t=$('#r-edit');if(t)t.focus()}
+  if(e.target.id==='r-cancel'){editing=false;readout()}
+  if(e.target.id==='r-save'){const D=day(p.k);D.remark=$('#r-edit').value.slice(0,500);save(p.k);editing=false;drawChart();readout();toast('Remark saved')}
+});
+function renderGraph(){drawChart();readout()}
+new ResizeObserver(()=>{if(!$('#v-graph').hidden)drawChart()}).observe($('#chart'));
+
+/* ---------- heatmap ---------- */
+let hMode='month',hAnchor=new Date();
+const shade=v=>v==null?null:v>=100?100:v>=75?75:v>=50?50:v>=25?28:10;
+function cell(k,small){
+  const s=score(k),sh=s?shade(s.score):null,isT=k===todayKey(),d=parseKey(k).getDate();
+  const st=sh==null?'':'background:color-mix(in srgb,var(--ink) '+sh+'%,var(--bg));color:'+(sh>=50?'var(--bg)':'var(--ink)')+(sh===100?';border-color:var(--red)':'');
+  return '<button data-k="'+k+'" class="'+(s?'':'none')+(isT?' today':'')+'" style="'+st+'" aria-label="'+esc(longDate(k))+(s?', score '+s.score:', no record')+'">'+(small?'':d)+'</button>';
+}
+function monthGrid(y,m,small){
+  const first=new Date(y,m,1),lead=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  let h='<div class="cal">'+(small?'':['M','T','W','T','F','S','S'].map(x=>'<span class="dh">'+x+'</span>').join(''));
+  for(let i=0;i<lead;i++)h+='<span class="pad"></span>';
+  for(let i=1;i<=n;i++)h+=cell(key(new Date(y,m,i)),small);
+  return h+'</div>';
+}
+function renderHeat(){
+  const y=hAnchor.getFullYear(),m=hAnchor.getMonth();
+  if(hMode==='month'){$('#h-label').textContent=MON[m]+' '+y;$('#heat').innerHTML=monthGrid(y,m,false)}
+  else{$('#h-label').textContent=String(y);$('#heat').innerHTML='<div class="years">'+MON.map((mn,i)=>'<div><h3>'+mn+'</h3>'+monthGrid(y,i,true)+'</div>').join('')+'</div>'}
+  $('#legend').innerHTML='<span>None</span>'+[10,28,50,75,100].map(v=>'<i style="background:color-mix(in srgb,var(--ink) '+v+'%,var(--bg))'+(v===100?';border-color:var(--red)':'')+'"></i>').join('')+'<span>Perfect day</span>';
+}
+$('#h-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hMode=b.dataset.m;[...$('#h-mode').children].forEach(x=>x.classList.toggle('on',x===b));renderHeat()});
+$('#h-prev').addEventListener('click',()=>{const a=new Date(hAnchor);a.setDate(1);hMode==='month'?a.setMonth(a.getMonth()-1):a.setFullYear(a.getFullYear()-1);hAnchor=a;renderHeat()});
+$('#h-next').addEventListener('click',()=>{const a=new Date(hAnchor);a.setDate(1);hMode==='month'?a.setMonth(a.getMonth()+1):a.setFullYear(a.getFullYear()+1);hAnchor=a;renderHeat()});
+$('#heat').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;gMode='week';gAnchor=parseKey(b.dataset.k);[...$('#g-mode').children].forEach(x=>x.classList.toggle('on',x.dataset.m==='week'));location.hash='graph';
+  setTimeout(()=>{const i=gPts.findIndex(p=>p.k===b.dataset.k);if(i>=0){gIdx=i;drawChart();readout()}},50)});
+
+/* ---------- timetable ---------- */
+const MORN=[['7:00–7:15','Wake up','Water, brush, face wash. Open this app between 7:00 and 7:10.'],['7:15–7:25','Meditate','10 minutes, plain timer.'],['7:25–9:30','DSA','2–3 new problems + 1–2 revision.'],['9:30–9:45','Bath','Full bath + hair-care routine.'],['9:45–10:15','Breakfast + reading','Read while eating, no screen.'],['10:15–12:45','AI prep — block 1','Current roadmap topic.']];
+const EVE=[['6:30–7:15','Communication','Mon, Wed, Thu HR · Tue, Fri project defense · Sat job applications.'],['7:15–7:45','Recall + plan','Write what you learned from memory. Pick tomorrow’s first problem.'],['7:45–8:30','Free','Offline.'],['8:30–9:15','Dinner + 1 episode','The only entertainment slot. 45 min max.'],['9:15–10:30','Wind down','Reading, no reels.'],['10:30–10:45','Phone away','Out of arm’s reach.'],['10:45–11:00','Bed','Lights out at 11:00.']];
+const TT={
+  solo:MORN.concat([['12:45–1:00','Get ready','Travel to gym.',1],['1:00–2:15','Gym','Today’s split. Wednesday is short, done by about 1:45.',1],['2:15–2:45','Rinse + shake','Whey + milk + creatine.',1],['2:45–3:30','Lunch + reading','Read while eating.'],['3:30–3:50','Rest','20 min max.'],['3:50–6:15','AI prep — block 2','Saturday: weekly revision + aptitude.'],['6:15–6:30','Break','Walk, water.']]).concat(EVE),
+  partner:MORN.concat([['12:45–1:30','Lunch + reading','Read while eating.'],['1:30–1:50','Rest','20 min max.'],['1:50–3:45','AI prep — block 2','Saturday: weekly revision + aptitude.'],['3:45–4:00','Get ready','Meet your gym partner.',1],['4:00–5:30','Gym with partner','Today’s split.',1],['5:30–6:00','Rinse + shake','Whey + milk + creatine.',1],['6:00–6:30','Break','Walk, water.']]).concat(EVE),
+  sun:[['7:00–7:25','Wake up + meditate','Open this app between 7:00 and 7:10.'],['7:25–8:30','DSA revision','Redo 3 problems from this week, cold.'],['8:30–9:15','Bath + breakfast','Read while eating.'],['9:15–12:15','Week review or revision','What failed this week, and next week’s targets.'],['12:15 onward','Rest','Free. One movie or 2–3 hours of entertainment allowed.'],['10:45–11:00 pm','Bed','Same lights-out as weekdays.']]
+};
+let tMode='solo';
+function renderTT(){
+  $('#tt').innerHTML='<table><thead><tr><th>Time</th><th>Block</th></tr></thead><tbody>'+TT[tMode].map(r=>'<tr class="'+(r[3]?'gymrow':'')+'"><td>'+esc(r[0])+'</td><td><b>'+esc(r[1])+'</b><small>'+esc(r[2])+'</small></td></tr>').join('')+'</tbody></table>';
+}
+$('#t-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tMode=b.dataset.m;[...$('#t-mode').children].forEach(x=>x.classList.toggle('on',x===b));renderTT()});
+
+/* ---------- gym: split overview, and Split Log running live inside the app ---------- */
+const SPLIT=[
+  [1,'Upper',[['Flat chest press',3],['Lat pulldown',3],['Seated row (neutral)',3],['Lateral raise',3],['Incline dumbbell curl',2],['Overhead triceps ext.',2],['Leg raise',3]]],
+  [2,'Lower',[['Hack squat',3],['Split squat',3],['Leg extension',3],['Hamstring curl',4],['Standing calf raise',3],['Leg press calf raise',3]]],
+  [3,'Arms + Shoulders + Abs',[['Lateral raise',3],['Reverse pec deck',3],['Hammer curl',2],['Forearm curl',3],['Abs machine',4],['Leg raise',3]]],
+  [4,'Push',[['Incline press',3],['Shoulder press',3],['Pec deck fly',3],['Lateral raise',4],['Dips',2],['Overhead triceps ext.',3]]],
+  [5,'Pull',[['Pull-up',3],['Seated row (overhand)',3],['Reverse pec deck',4],['Cable curl',2],['Reverse wrist curl',3],['Dead hang',2]]],
+  [6,'Legs',[['Leg press',3],['Split squat',3],['Romanian deadlift',3],['Hamstring curl',3],['Back extension',2],['Standing calf raise',3],['Leg press calf raise',3]]],
+  [0,'Rest',[]]
+];
+let gymEmbed=null;
+function renderGym(){
+  const td=new Date().getDay();
+  $('#split').innerHTML=SPLIT.map(([d,n,ex])=>'<article class="'+(d===td?'today':'')+'"><header><b>'+DOW[d].slice(0,3)+' · '+n+'</b><span>'+(ex.length?ex.reduce((t,e)=>t+e[1],0)+' sets':'')+'</span></header><ul>'+(ex.length?ex.map(e=>'<li><span>'+e[0]+'</span><span>'+e[1]+'</span></li>').join(''):'<li><span>Full rest</span><span></span></li>')+'</ul></article>').join('');
+}
+async function openLog(){
+  $('#gymhome').hidden=true;$('#logwrap').hidden=false;$('#logwrap').style.display='flex';
+  if(gymEmbed||!window.claude||!window.claude.use)return;
+  gymEmbed='pending';
+  try{const e=await window.claude.use('embed');
+    gymEmbed=e&&e.render?await e.render($('#gymlog'),{server:'Artifacts',tool:'render_artifact',input:{slug:'https://claude.ai/artifact/QppvFhtC25e2JsqQJ7cCPA'}}):null}catch(x){gymEmbed=null}
+}
+function closeLog(){$('#logwrap').hidden=true;$('#logwrap').style.display='';$('#gymhome').hidden=false;scrollTo(0,0)}
+$('#open-log').addEventListener('click',openLog);$('#close-log').addEventListener('click',closeLog);
+
+/* ---------- routing ---------- */
+const VIEWS=['goals','graph','heatmap','timetable','gym'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'goals';
+  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#toptitle').textContent=v[0].toUpperCase()+v.slice(1);
+  closeNav();render();
+}
+function render(){
+  const v=VIEWS.find(x=>!$('#v-'+x).hidden)||'goals';
+  if(v==='goals')renderHome();if(v==='graph')renderGraph();if(v==='heatmap')renderHeat();if(v==='timetable')renderTT();if(v==='gym')renderGym();
+}
+function closeNav(){$('#nav').classList.remove('open');$('#shade').classList.remove('on');$('#menu').setAttribute('aria-expanded','false')}
+$('#menu').addEventListener('click',()=>{const o=!$('#nav').classList.contains('open');$('#nav').classList.toggle('open',o);$('#shade').classList.toggle('on',o);$('#menu').setAttribute('aria-expanded',String(o))});
+$('#shade').addEventListener('click',closeNav);
+addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){recordOpen();render()}});
+setInterval(()=>{if(document.visibilityState==='visible'&&!editing)render()},30000);
+
+recordOpen();
+route();
+initStore();
+}
+</script>
+</body>
+</html>

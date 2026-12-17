@@ -1,7 +1,9 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Split Log</title>
+<meta name="claude:search" content="A workout logging app for a six-day gym split. Each day lists its exercises with sets, rep ranges and form cues; you type weight and reps per set, use a plate tray for loaded machines, and get weight suggestions from earlier sessions. A history tab shows recent sessions. Black and white block design, like a gym tracker or lifting log.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -151,6 +153,31 @@ button { cursor: pointer; }
   @keyframes rise { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 }
 @media (max-width: 380px) { .dayhead h2 { font-size: 32px; } .btn { padding: 0 16px; } }
+
+/* ---- Daily goals look: white and black, square blocks, wide heavy type ---- */
+:root{--bg:#fff;--surface:#fff;--surface-2:#f0f0f0;--line:#000;--fg:#000;--muted:#666;--accent:#000;--accent-fg:#fff;--accent-soft:#f0f0f0;--ok:#000;--warn:#e4002b;
+  --display:Archivo,system-ui,sans-serif;--body:Archivo,system-ui,sans-serif;--mono:Archivo,system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e0e0e;--surface:#0e0e0e;--surface-2:#1c1c1c;--line:#f2f2f2;--fg:#f2f2f2;--muted:#9a9a9a;--accent:#f2f2f2;--accent-fg:#0e0e0e;--accent-soft:#1c1c1c;--ok:#f2f2f2;--warn:#ff3b55}}
+:root[data-theme="dark"]{--bg:#0e0e0e;--surface:#0e0e0e;--surface-2:#1c1c1c;--line:#f2f2f2;--fg:#f2f2f2;--muted:#9a9a9a;--accent:#f2f2f2;--accent-fg:#0e0e0e;--accent-soft:#1c1c1c;--ok:#f2f2f2;--warn:#ff3b55}
+body{font-weight:500;font-variant-numeric:tabular-nums}
+.chip,.ex,.inp,.addset,.btn,.sel,.sess,.del,.unit,.setup,.dial,.tray,.plate,.knee,.note,.empty,.toast,.swapbox{border-radius:0!important}
+.ex,.sess,.knee{border:3px solid var(--fg)}
+.chip{border:3px solid var(--fg)}
+.inp,.sel,.addset,.del,.unit,.plate,.setup,.tray{border:2px solid var(--fg)}
+.inp.warm{border-style:dashed}
+.note,.empty{border:2px dashed var(--fg)}
+.brand,.tab,.dayhead h2,.btn,.sesshead .t,.empty h3{font-weight:850;font-stretch:115%;text-transform:none;letter-spacing:-.01em}
+.brand{font-size:34px}.dayhead h2{font-size:42px;line-height:1.05}
+.tab{font-size:20px}.tab[aria-selected="true"]{border-bottom-width:5px;border-bottom-color:#e4002b}
+.top{border-bottom:4px solid var(--fg);padding-bottom:12px}
+.exhead h3{font-weight:850;font-stretch:112%;font-size:18px}
+.savebar{border-top:4px solid var(--fg)}
+.chip.is-today .tick{background:#e4002b}
+.try.add b{color:#e4002b}
+.setn.w{color:#e4002b}
+.colhead,.plan dt,.setuptitle,.trayhead,.chip .dow{text-transform:none;letter-spacing:0;font-weight:700}
+.chip .nm{font-weight:800;font-size:13px;font-stretch:88%;letter-spacing:0}
+.plate.lb{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 </style>
 </head><body>
 <div class="app">
@@ -1375,4 +1402,6 @@ button { cursor: pointer; }
   initStore();
 })();
 </script>
+</body></html>
+
 </body></html>
