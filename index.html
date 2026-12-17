@@ -184,40 +184,24 @@ button { cursor: pointer; }
   "use strict";
 
   /* ---------- plan ---------- */
-  var RUN_EX = [
-    { id: "wallsit", name: "Wall sit", sets: 3, lo: 30, hi: 45, timed: true, up: "a light plate on your lap",
-      cue: "Knees at about 90 degrees. Enter seconds. Stop if you feel sharp knee pain." },
-    { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 4, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
-    { id: "forearm", name: "Forearm curl", sets: 2, lo: 12, hi: 15, up: "2.5 kg", cue: "Slow on the way down." },
-    { id: "revwrist", name: "Reverse wrist curl (top of forearm)", sets: 2, lo: 12, hi: 15, up: "1 to 2.5 kg",
-      cue: "Forearms resting on a bench, palms facing down. Lift the backs of your hands, lower for 2-3 seconds. Start light." },
-    { id: "hammer", name: "Hammer curl (biceps + top of forearm)", sets: 2, lo: 10, hi: 12, up: "1 to 2 kg per dumbbell",
-      cue: "Palms face each other the whole time. 3 seconds down. Log the weight of one dumbbell." },
-    { id: "deadhang", name: "Dead hang", sets: 2, lo: 20, hi: 40, timed: true, up: "5 s per hold",
-      cue: "Enter seconds. End the hold when your grip or form goes." }
-  ];
-  var ABS_EX = [
-    { id: "coremachine", name: "Abs machine (core machine crunch)", sets: 3, lo: 10, hi: 15, up: "2.5 kg",
-      cue: "Curl your ribs toward your pelvis. Slow on the way back." },
-    { id: "kneeraise", name: "Leg raise (vertical leg raise station)", sets: 3, lo: 10, hi: 15, up: "a light ankle weight, or a dumbbell between your feet",
-      cue: "Knees bent. Curl your pelvis up at the top so your abs do the work, not your hip flexors. 2 seconds down." }
-  ];
-  var WED_EX = RUN_EX.concat(ABS_EX);
-  var SAT_EX = RUN_EX.concat(ABS_EX);
+  /* Upper / Lower / Arms+Shoulders+Abs / Push / Pull / Legs / Rest.
+     Every muscle about 10+ sets a week (compound sets count half for helper muscles). */
+  var LEGRAISE = { id: "kneeraise", name: "Leg raise (vertical leg raise station)", sets: 3, lo: 10, hi: 15, up: "a light ankle weight, or a dumbbell between your feet",
+    cue: "Knees bent. Curl your pelvis up at the top so your abs do the work, not your hip flexors. 2 seconds down." };
   var PLAN = {
-    upperA: { label: "Upper A", sub: "Chest, back, arms", ex: [
+    upperA: { label: "Upper", sub: "Chest, back, shoulders, arms, abs", ex: [
       { id: "bench", name: "Flat chest press (convergent machine)", sets: 3, lo: 8, hi: 12, up: "2.5 kg", warm: { pct: 50, r: "8" } },
-      { id: "incline", name: "Incline convergent press", sets: 3, lo: 8, hi: 12, up: "2.5 kg" },
       { id: "pulldown", name: "Lat pulldown", sets: 3, lo: 8, hi: 12, up: "2.5 kg", warm: { pct: 50, r: "8" } },
       { id: "row", name: "Seated row machine (neutral grip)", sets: 3, lo: 8, hi: 12, up: "2.5 kg",
         cue: "Palms face each other, chest against the pad, elbows close to your body. Pull your elbows back, squeeze your shoulder blades for 1 second, 2 seconds back out." },
-      { id: "lateral", name: "Standing lateral raise", sets: 5, lo: 12, hi: 15, up: "1 to 2.5 kg", cue: "Raise to shoulder height, 2-3 seconds down." },
-      { id: "preacher", name: "Incline dumbbell curl", sets: 3, lo: 10, hi: 12, up: "1 to 2 kg per dumbbell",
+      { id: "lateral", name: "Standing lateral raise", sets: 3, lo: 12, hi: 15, up: "1 to 2.5 kg", cue: "Raise to shoulder height, 2-3 seconds down." },
+      { id: "preacher", name: "Incline dumbbell curl", sets: 2, lo: 10, hi: 12, up: "1 to 2 kg per dumbbell",
         cue: "Bench at about 45-60 degrees, arms hanging straight down. Log the weight of one dumbbell. Take 3 seconds going down and get a full stretch at the bottom." },
-      { id: "ohtri", name: "Overhead cable triceps extension", sets: 3, lo: 10, hi: 12, up: "2.5 kg",
-        cue: "Take 3 seconds going down. Get a full stretch at the bottom." }
+      { id: "ohtri", name: "Overhead cable triceps extension", sets: 2, lo: 10, hi: 12, up: "2.5 kg",
+        cue: "Take 3 seconds going down. Get a full stretch at the bottom." },
+      LEGRAISE
     ] },
-    lowerA: { label: "Lower A", sub: "Quads, hamstrings, calves", lower: true, ex: [
+    lowerA: { label: "Lower", sub: "Quads, hamstrings, calves", lower: true, ex: [
       { id: "hack", name: "Hack squat", sets: 3, lo: 8, hi: 12, knee: true, up: "1.25 kg per side", warm: { pct: 50, r: "8" },
         cue: "Log the weight on each side. 3 seconds down, 3 seconds up, pain-free depth." },
       { id: "split", name: "Split squat", sets: 3, lo: 8, hi: 12, perLeg: true, knee: true, unit: "lb", shared: true, up: "2.5 lb each", warm: { bw: true, r: "6" },
@@ -230,33 +214,47 @@ button { cursor: pointer; }
       { id: "calfpress", name: "Leg press calf raise", sets: 3, lo: 12, hi: 20, shared: true, unit: "lb", up: "5 lb per side",
         cue: "Log the weight on each side. Knees straight but not locked, safety catches set. Pause 1 second at the bottom." }
     ] },
-    calves: { label: "Run + Mini Session", sub: "Easy run, wall sit, rear shoulders, forearms, biceps, dead hang, abs",
-      note: "Easy run first, 25-35 minutes at a talking pace. Skip the run if your knee is above 3 out of 10. Then the wall sit, then the light sets, then abs last.",
-      ex: WED_EX },
-    satmini: { label: "Run + Mini Session", sub: "Easy run, wall sit, rear shoulders, forearms, biceps, dead hang, abs",
-      note: "Easy run first, 25-35 minutes at a talking pace. Skip the run if your knee is above 3 out of 10. Then the wall sit, then the light sets, then abs last. Sunday is your full rest day.",
-      ex: SAT_EX },
-    upperB: { label: "Upper B", sub: "Shoulders, back, arms, extra chest", ex: [
-      { id: "shpress", name: "Shoulder press", sets: 3, lo: 8, hi: 10, up: "2.5 kg", warm: { pct: 50, r: "8" } },
+    accessory: { label: "Arms + Shoulders + Abs", sub: "Side and rear shoulders, biceps, forearms, abs",
+      note: "Short session, about 40 minutes. Small muscles, so 60-90 seconds rest is enough. No legs today, so your knees get the day off.",
+      ex: [
+      { id: "lateral", name: "Standing lateral raise", sets: 3, lo: 12, hi: 15, up: "1 to 2.5 kg", cue: "Raise to shoulder height, 2-3 seconds down." },
+      { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 3, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
+      { id: "hammer", name: "Hammer curl (biceps + top of forearm)", sets: 2, lo: 10, hi: 12, up: "1 to 2 kg per dumbbell",
+        cue: "Palms face each other the whole time. 3 seconds down. Log the weight of one dumbbell." },
+      { id: "forearm", name: "Forearm curl", sets: 3, lo: 12, hi: 15, up: "2.5 kg", cue: "Slow on the way down." },
+      { id: "coremachine", name: "Abs machine (core machine crunch)", sets: 4, lo: 10, hi: 15, up: "2.5 kg",
+        cue: "Curl your ribs toward your pelvis. Slow on the way back." },
+      LEGRAISE
+    ] },
+    upperB: { label: "Push", sub: "Chest, shoulders, triceps", ex: [
+      { id: "incline", name: "Incline convergent press", sets: 3, lo: 8, hi: 12, up: "2.5 kg", warm: { pct: 50, r: "8" } },
+      { id: "shpress", name: "Shoulder press", sets: 3, lo: 8, hi: 10, up: "2.5 kg" },
       { id: "pecdeck", name: "Pec deck fly", sets: 3, lo: 12, hi: 15, up: "2.5 kg", cue: "Squeeze for 1 second in the middle, 3 seconds back out. If it is taken, use an incline dumbbell fly." },
+      { id: "lateral", name: "Standing lateral raise", sets: 4, lo: 12, hi: 15, up: "1 to 2.5 kg" },
+      { id: "dips", name: "Dips", sets: 2, lo: 8, hi: 12, up: "2.5 kg", cue: "Lean forward, elbows slightly out, to work the chest. Lower until upper arms are level with the floor. Weight 0 means bodyweight." },
+      { id: "ohtriB", name: "Overhead cable triceps extension", sets: 3, lo: 10, hi: 12, up: "2.5 kg", cue: "Take 3 seconds going down. Get a full stretch at the bottom. If the cable is taken, use a dumbbell overhead extension with both hands." }
+    ] },
+    pull: { label: "Pull", sub: "Back, rear shoulders, biceps, forearms", ex: [
       { id: "pullup", name: "Pull-up (bodyweight)", sets: 3, lo: 6, hi: 10, up: "a few kg, such as a dumbbell held between your feet", warm: { bw: true, r: "4" },
         cue: "Weight means extra weight added. Leave it blank for bodyweight. Chin over the bar, full stretch at the bottom, 2 seconds down. Stop each set 1-2 reps before you cannot do another." },
       { id: "rowB", name: "Seated row machine (overhand grip)", sets: 3, lo: 8, hi: 12, up: "2.5 kg",
         cue: "Palms face down, chest against the pad, elbows wide at about shoulder height. Pull your elbows back, squeeze your shoulder blades for 1 second, 2 seconds back out. This version works your rear shoulders and upper back more." },
-      { id: "lateral", name: "Standing lateral raise", sets: 5, lo: 12, hi: 15, up: "1 to 2.5 kg" },
+      { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 4, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
       { id: "cablecurl", name: "Cable curl", sets: 2, lo: 12, hi: 15, up: "2.5 kg" },
-      { id: "dips", name: "Dips", sets: 2, lo: 8, hi: 12, up: "2.5 kg", cue: "Lean forward, elbows slightly out, to work the chest. Lower until upper arms are level with the floor. Weight 0 means bodyweight." },
-      { id: "ohtriB", name: "Overhead cable triceps extension", sets: 3, lo: 10, hi: 12, up: "2.5 kg", cue: "Take 3 seconds going down. Get a full stretch at the bottom. If the cable is taken, use a dumbbell overhead extension with both hands." }
+      { id: "revwrist", name: "Reverse wrist curl (top of forearm)", sets: 3, lo: 12, hi: 15, up: "1 to 2.5 kg",
+        cue: "Forearms resting on a bench, palms facing down. Lift the backs of your hands, lower for 2-3 seconds. Start light." },
+      { id: "deadhang", name: "Dead hang", sets: 2, lo: 20, hi: 40, timed: true, up: "5 s per hold",
+        cue: "Enter seconds. End the hold when your grip or form goes." }
     ] },
-    lowerB: { label: "Lower B", sub: "Quads, back, hamstrings, calves", lower: true, ex: [
+    lowerB: { label: "Legs", sub: "Quads, hamstrings, glutes, lower back, calves", lower: true, ex: [
       { id: "legpress", name: "Leg press", sets: 3, lo: 8, hi: 12, knee: true, unit: "lb", up: "5 lb per side", warm: { pct: 50, r: "8" },
         cue: "Log the weight on each side. 3 seconds down, 3 seconds up, pain-free depth." },
       { id: "split", name: "Split squat", sets: 3, lo: 8, hi: 12, perLeg: true, knee: true, unit: "lb", shared: true, up: "2.5 lb each", warm: { bw: true, r: "6" },
         cue: "Right leg first, match the left to the right. 3 seconds down, 3 seconds up." },
-      { id: "backext", name: "Back extension", sets: 3, lo: 10, hi: 12, up: "2.5 kg" },
       { id: "rdl", name: "Romanian deadlift (light dumbbells or Smith machine)", sets: 3, lo: 8, hi: 12, up: "2.5 kg",
         cue: "Learn the form first, keep it light. Feet hip width, knees slightly bent and fixed. Push your hips back, bar slides down your thighs, back flat, until you feel a stretch in the back of the thighs (about mid-shin). Stand up by driving hips forward. 3 seconds down. Stop if your lower back rounds." },
-      { id: "hamcurl", name: "Hamstring curl", sets: 4, lo: 12, hi: 15, up: "2.5 kg" },
+      { id: "hamcurl", name: "Hamstring curl", sets: 3, lo: 12, hi: 15, up: "2.5 kg" },
+      { id: "backext", name: "Back extension", sets: 2, lo: 10, hi: 12, up: "2.5 kg" },
       { id: "calfstand", name: "Standing calf raise (Smith)", sets: 3, lo: 10, hi: 15, shared: true, up: "5 kg",
         cue: "Knees straight but not locked, balls of your feet on a plate or step. Pause 1 second at the bottom stretch." },
       { id: "calfpress", name: "Leg press calf raise", sets: 3, lo: 12, hi: 20, shared: true, unit: "lb", up: "5 lb per side",
@@ -264,15 +262,14 @@ button { cursor: pointer; }
     ] }
   };
   var WEEK = [
-    { dow: 1, id: "upperA", short: "Up A" },
-    { dow: 2, id: "lowerA", short: "Low A" },
-    { dow: 3, id: "calves", short: "Run" },
-    { dow: 4, id: "upperB", short: "Up B" },
-    { dow: 5, id: "lowerB", short: "Low B" },
-    { dow: 6, id: "satmini", short: "Run" },
+    { dow: 1, id: "upperA", short: "Upper" },
+    { dow: 2, id: "lowerA", short: "Lower" },
+    { dow: 3, id: "accessory", short: "Arms" },
+    { dow: 4, id: "upperB", short: "Push" },
+    { dow: 5, id: "pull", short: "Pull" },
+    { dow: 6, id: "lowerB", short: "Legs" },
     { dow: 0, kind: "rest", short: "Rest" }
   ];
-
   /* How each exercise is loaded.
      stack  = selectorised machine or cable: kg only, 5 kg steps.
      plates = loaded with plates (kg and lb mixed): gets the plate tray.
@@ -314,7 +311,8 @@ button { cursor: pointer; }
   var RETIRED = {
     mffly: "Chest fly (Multi Flight machine)",
     calf: "Calf raise (leg press or Smith)",
-    calfseat: "Seated calf raise (Smith, bench under the bar)"
+    calfseat: "Seated calf raise (Smith, bench under the bar)",
+    wallsit: "Wall sit"
   };
 
   var CAT = {};
