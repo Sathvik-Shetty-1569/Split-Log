@@ -262,7 +262,7 @@ const SHIFT={
   solo:{label:'Gym at 1:00 (alone)',goals:()=>[blk('gym','Gym','13:00','14:15'),blk('post','Post-workout: rinse + shake','14:15','14:45'),blk('rest','Rest (after lunch 2:45–3:30)','15:30','15:50'),fr('ai2','AI prep — block 2','15:50','18:15')]},
   partner:{label:'Gym at 4:00 (with partner)',goals:()=>[blk('rest','Rest (after lunch 12:45–1:30)','13:30','13:50'),fr('ai2','AI prep — block 2','13:50','15:45'),blk('gym','Gym with partner','16:00','17:30'),blk('post','Post-workout: rinse + shake','17:30','18:00')]}
 };
-/* Each section's goals, in order. Strict sequence: a goal can't be ticked while any earlier goal in its section is still waiting. Tick it or cross it to move on. */
+/* Each section's goals, in order. Strict sequence: a goal can't be ticked while any earlier goal in its section is still waiting. Tick it or cross it to move on. Water is outside the sequence: tick it any time once its section starts. */
 function sections(k){
   const D=peek(k)||{},dw=parseKey(k).getDay();
   const secs=dw===0?[
@@ -272,7 +272,7 @@ function sections(k){
     {id:'afternoon',label:'Afternoon',from:hm('12:45'),to:hm('18:30'),goals:SHIFT[D.gym||'solo'].goals().concat([water(2)])},
     {id:'evening',label:'Evening',from:hm('18:30'),to:SLEEP_FROM-1,goals:[fr('comm','Communication','18:30','19:15'),fr('recall','Recall + plan','19:15','19:45'),fr('groom','Face care + hair care','22:15','22:30'),water(3),SLEEP]}
   ];
-  secs.forEach(sec=>{const prev=[];sec.goals=sec.goals.map(g=>{const c=Object.assign({},g,{from:sec.from});if(!g.auto){c.seq=prev.slice();prev.push(c)}return c})});
+  secs.forEach(sec=>{const prev=[];sec.goals=sec.goals.map(g=>{const c=Object.assign({},g,{from:sec.from});if(!g.auto&&!g.water){c.seq=prev.slice();prev.push(c)}return c})});
   return secs;
 }
 const allGoals=k=>sections(k).flatMap(s=>s.goals);
