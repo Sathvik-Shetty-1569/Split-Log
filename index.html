@@ -62,26 +62,51 @@ main>section{display:flex;flex-direction:column;gap:18px}
 
 <style>
 .strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border:3px solid var(--ink)}
-.strip div{padding:8px 10px;border-right:3px solid var(--ink);font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2}
-.strip div:last-child{border-right:0}
+.strip>button{padding:8px 10px;border:0;border-right:3px solid var(--ink);background:var(--bg);text-align:left;min-height:52px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2}
+.strip>button:last-child{border-right:0}
+.strip>button.live:not(.now){box-shadow:inset 0 -5px 0 var(--red)}
 .strip small{display:block;font-weight:500;font-stretch:100%;font-size:13px;color:var(--mute)}
 .strip .now{background:var(--ink);color:var(--bg)}.strip .now small{color:inherit;opacity:.75}
 .card{border:4px solid var(--ink)}
 .card>header{background:var(--ink);color:var(--bg);padding:16px 18px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 .card>header h2{font-size:clamp(30px,6vw,44px)}
 .card>header span{font-weight:800;font-stretch:112%}
-.g{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;background:var(--bg);border:0;border-top:3px solid var(--ink);padding:14px 18px;min-height:68px}
+.card>header .hbtn{min-height:36px;padding:2px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+.g{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;background:var(--bg);border-top:3px solid var(--ink);padding:14px 18px;min-height:68px;position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .card>header+.g,.card>header+div>.g:first-child{border-top:0}
-.g .box{width:40px;height:40px;border:4px solid var(--ink);display:grid;place-items:center}
-.g .box svg{width:24px;height:24px}
+.g .box{width:40px;height:40px;padding:0;border:4px solid var(--ink);background:var(--bg);color:inherit;display:grid;place-items:center;position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.g .box::before{content:'';position:absolute;inset:0;background:var(--ink);transform:scaleY(var(--p,0));transform-origin:bottom;transition:transform .22s ease-out}
+.g .box svg{position:relative;width:24px;height:24px}
+.g .box .draw{color:var(--bg);stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0))}
+.g.holding{background:var(--soft)}
+.g.holding .box::before{transition:none}
+.g.holding .box{animation:shk 70ms linear infinite}
+@keyframes shk{0%,100%{transform:none}25%{transform:translate(calc(var(--a,0)*1px),calc(var(--a,0)*-.6px)) rotate(calc(var(--a,0)*1deg))}75%{transform:translate(calc(var(--a,0)*-1px),calc(var(--a,0)*.6px)) rotate(calc(var(--a,0)*-1deg))}}
+.g .box.land{animation:land .34s cubic-bezier(.3,1.6,.5,1)}
+@keyframes land{0%{transform:scale(1.3,.7)}45%{transform:scale(.88,1.14)}100%{transform:none}}
+.g .box.wob{animation:wob .4s ease-out}
+@keyframes wob{0%{transform:rotate(-10deg)}35%{transform:rotate(7deg)}70%{transform:rotate(-3deg)}100%{transform:none}}
+.g.crossed .box{background:var(--red);border-color:var(--red);color:#fff}
+.g.crossed b{text-decoration:line-through 3px;text-decoration-color:var(--red);color:var(--mute)}
+.g.crossed.fresh b{animation:strike .45s ease-out both}
+@keyframes strike{from{text-decoration-color:transparent;color:var(--ink)}to{text-decoration-color:var(--red);color:var(--mute)}}
+.fx{position:fixed;left:0;top:0;pointer-events:none;z-index:50}
+.stamp{width:110px;height:110px;display:grid;place-items:center;background:var(--ink);color:var(--bg);box-shadow:9px 9px 0 var(--red)}
+.stamp.x{background:var(--red);color:#fff;box-shadow:9px 9px 0 var(--ink)}
+.stamp svg{width:70px;height:70px}.stamp path{stroke-dasharray:1;stroke-dashoffset:1}
+.sheetback{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;z-index:41;background:var(--bg);border-top:4px solid var(--ink);padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+@media(min-width:600px){.sheet{bottom:24px;border:4px solid var(--ink)}}
+.sheet p{margin:0;color:var(--mute)}
+.sheet .btn{min-height:60px;text-align:left}.sheet .btn small{display:block;font-weight:500;font-stretch:100%;font-size:14px}
+.sheet .btn.x{background:var(--red);border-color:var(--red);color:#fff}
 .g b{display:block;font-weight:850;font-stretch:112%;font-size:19px;line-height:1.15}
 .g small{display:block;color:var(--mute);font-size:14px}
 .g.done .box{background:var(--ink);color:var(--bg)}
 .g.missed b{text-decoration:line-through;color:var(--mute)}.g.missed .box{border-color:var(--red);color:var(--red)}
 .g.locked .box,.g.wait .box,.g.seq .box{border-style:dashed}
 .g.seq b{color:var(--mute)}
-.g.open{cursor:pointer}.g.open:hover .box{background:var(--soft)}
-.g:disabled{cursor:default;color:inherit}
+.g.open .box{cursor:pointer}.g.open:hover .box{background:var(--soft)}
 .ask{padding:18px;display:flex;flex-direction:column;gap:12px}
 .ask .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .ask .btn{min-height:64px;text-align:left}
@@ -195,6 +220,8 @@ tr.gymrow td{background:var(--soft)}
 </div>
 <style>.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-weight:700;z-index:30;max-width:calc(100vw - 32px)}</style>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="sheetback" id="sheetback" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden></div>
 
 <script>
 {
@@ -214,6 +241,7 @@ const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const longDate=k=>{const d=parseKey(k);return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]};
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 12l5 5L20 6"/></svg>';
+const DRAW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path class="draw" pathLength="1" d="M4 12l5 5L20 6"/></svg>';
 const CROSS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
@@ -225,24 +253,26 @@ const COMM={1:'HR / behavioral answers out loud',2:'Project defense (NEXUS / VIG
 /* blk = a timed goal. It can only be ticked from the block's end time until 10 minutes after it. */
 const rng=(a,b)=>{const x=tm(a),y=tm(b);return x.slice(-2)===y.slice(-2)?x.slice(0,-3)+'–'+y:x+'–'+y};
 const blk=(id,name,from,to)=>({id,name,time:rng(hm(from),hm(to)),win:[hm(to),hm(to)+10]});
+/* fr = an untimed goal: tickable any time today once its section starts. Shows the planned block time for reference only. */
+const fr=(id,name,from,to)=>Object.assign(blk(id,name,from,to),{free:true});
 const WAKE={id:'wake',name:'Wake up at 7',auto:'wake'};
 const SLEEP={id:'sleep',name:'Sleep by 11',auto:'sleep'};
 const water=(n)=>({id:'water'+n,name:'Drink 1 litre of water',water:true});
 const SHIFT={
-  solo:{label:'Gym at 1:00 (alone)',goals:()=>[blk('gym','Gym','13:00','14:15'),blk('post','Post-workout: rinse + shake','14:15','14:45'),blk('rest','Rest (after lunch 2:45–3:30)','15:30','15:50'),blk('ai2','AI prep — block 2','15:50','18:15')]},
-  partner:{label:'Gym at 4:00 (with partner)',goals:()=>[blk('rest','Rest (after lunch 12:45–1:30)','13:30','13:50'),blk('ai2','AI prep — block 2','13:50','15:45'),blk('gym','Gym with partner','16:00','17:30'),blk('post','Post-workout: rinse + shake','17:30','18:00')]}
+  solo:{label:'Gym at 1:00 (alone)',goals:()=>[blk('gym','Gym','13:00','14:15'),blk('post','Post-workout: rinse + shake','14:15','14:45'),blk('rest','Rest (after lunch 2:45–3:30)','15:30','15:50'),fr('ai2','AI prep — block 2','15:50','18:15')]},
+  partner:{label:'Gym at 4:00 (with partner)',goals:()=>[blk('rest','Rest (after lunch 12:45–1:30)','13:30','13:50'),fr('ai2','AI prep — block 2','13:50','15:45'),blk('gym','Gym with partner','16:00','17:30'),blk('post','Post-workout: rinse + shake','17:30','18:00')]}
 };
-/* Each section's goals, in order. A goal can't be ticked while an earlier goal in its section is still waiting (water is exempt). */
+/* Each section's goals, in order. Strict sequence: a goal can't be ticked while any earlier goal in its section is still waiting. Tick it or cross it to move on. */
 function sections(k){
   const D=peek(k)||{},dw=parseKey(k).getDay();
   const secs=dw===0?[
-    {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:25'),goals:[WAKE,blk('dsa','DSA revision','7:25','8:30'),blk('bath','Bath + breakfast','8:30','9:15'),blk('review','Week review or revision','9:15','12:15')]}
+    {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:25'),goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA revision','7:25','8:30'),fr('bath','Bath + breakfast','8:30','9:15'),blk('review','Week review or revision','9:15','12:15')]}
   ]:[
-    {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:55'),goals:[WAKE,blk('dsa','DSA','7:25','9:30'),blk('bath','Bath','9:30','9:45'),blk('breakfast','Breakfast + reading','9:45','10:15'),blk('ai1','AI prep — block 1','10:15','12:45'),water(1)]},
+    {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:55'),goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA','7:25','9:30'),fr('bath','Bath','9:30','9:45'),blk('breakfast','Breakfast + reading','9:45','10:15'),fr('ai1','AI prep — block 1','10:15','12:45'),water(1)]},
     {id:'afternoon',label:'Afternoon',from:hm('12:45'),to:hm('18:30'),goals:SHIFT[D.gym||'solo'].goals().concat([water(2)])},
-    {id:'evening',label:'Evening',from:hm('18:30'),to:SLEEP_FROM-1,goals:[blk('comm','Communication','18:30','19:15'),blk('recall','Recall + plan','19:15','19:45'),blk('groom','Face care + hair care','22:15','22:30'),water(3),SLEEP]}
+    {id:'evening',label:'Evening',from:hm('18:30'),to:SLEEP_FROM-1,goals:[fr('comm','Communication','18:30','19:15'),fr('recall','Recall + plan','19:15','19:45'),fr('groom','Face care + hair care','22:15','22:30'),water(3),SLEEP]}
   ];
-  secs.forEach(sec=>{const prev=[];sec.goals=sec.goals.map(g=>{const c=Object.assign({},g,{from:sec.from});if(!g.water&&!g.auto){c.seq=prev.slice()}if(!g.water)prev.push(c);return c})});
+  secs.forEach(sec=>{const prev=[];sec.goals=sec.goals.map(g=>{const c=Object.assign({},g,{from:sec.from});if(!g.auto){c.seq=prev.slice();prev.push(c)}return c})});
   return secs;
 }
 const allGoals=k=>sections(k).flatMap(s=>s.goals);
@@ -251,7 +281,7 @@ const allGoals=k=>sections(k).flatMap(s=>s.goals);
 const LS='goaltracker.days';
 let days={},col=null,ready=false,dirty={},chain={};
 try{days=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){days={}}
-function day(k){if(!days[k])days[k]={key:k,ticks:{},opens:[],gym:null,screen:null,remark:'',nightUse:false};const D=days[k];D.ticks=D.ticks||{};D.opens=D.opens||[];return D}
+function day(k){if(!days[k])days[k]={key:k,ticks:{},cross:{},opens:[],gym:null,screen:null,remark:'',nightUse:false};const D=days[k];D.ticks=D.ticks||{};D.cross=D.cross||{};D.opens=D.opens||[];return D}
 const peek=k=>days[k];
 function cache(){try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}}
 function save(k){
@@ -275,7 +305,7 @@ async function initStore(){
     const first=!snap.metadata.fromCache&&!ready;
     snap.docs.forEach(d=>{const x=JSON.parse(JSON.stringify(d.data()||{}));if(!x.key)return;
       if(!dirty[x.key]){days[x.key]=x;return}
-      if(first){const L=day(x.key);L.opens=[...new Set([...(x.opens||[]),...L.opens])].sort((p,q)=>p-q).slice(-80);L.ticks=Object.assign({},x.ticks||{},L.ticks);
+      if(first){const L=day(x.key);L.opens=[...new Set([...(x.opens||[]),...L.opens])].sort((p,q)=>p-q).slice(-80);L.ticks=Object.assign({},x.ticks||{},L.ticks);L.cross=Object.assign({},x.cross||{},L.cross);
         if(!L.gym&&x.gym)L.gym=x.gym;if(L.screen==null&&x.screen!=null)L.screen=x.screen;if(!L.remark&&x.remark)L.remark=x.remark;L.nightUse=L.nightUse||!!x.nightUse}});
     cache();
     if(!snap.metadata.fromCache&&!ready){ready=true;clearTimeout(timer);$('#syncnote').textContent='Saved to your account.';flush()}
@@ -284,7 +314,9 @@ async function initStore(){
 }
 
 /* ---------- status of one goal on one day ---------- */
-/* done · open (can tick now) · locked (not yet) · wait (decided later) · missed · future */
+/* done · crossed (you marked it not done) · open (can tick now) · seq (an earlier goal is waiting) · locked (not yet) · wait (decided later) · missed · future */
+const pending=s=>s==='open'||s==='locked'||s==='seq';
+const blocker=(k,g)=>g.seq&&g.seq.find(p=>pending(stat(k,p)));
 function stat(k,g){
   const T=todayKey(),isT=k===T,nm=nowMin(),D=peek(k)||{ticks:{},opens:[]};
   if(k>T)return'future';
@@ -300,20 +332,18 @@ function stat(k,g){
     return isT||nk===T?'wait':'missed';
   }
   if(D.ticks&&D.ticks[g.id])return'done';
+  if(D.cross&&D.cross[g.id])return'crossed';
   if(!isT)return'missed';
-  if(g.water)return nm>=g.from?'open':'locked';
-  if(nm<g.win[0])return'locked';
-  if(nm>g.win[1])return'missed';
-  if(g.seq&&g.seq.some(p=>{const ps=stat(k,p);return ps==='open'||ps==='locked'||ps==='seq'}))return'seq';
-  return'open';
+  const s=(g.water||g.free)?(nm>=g.from?'open':'locked'):nm<g.win[0]?'locked':nm>g.win[1]?'missed':'open';
+  return s==='open'&&blocker(k,g)?'seq':s;
 }
-const resolved=(k,g)=>{const s=stat(k,g);return s==='done'||(g.auto==='sleep'&&s==='wait')};
+const resolved=(k,g)=>{const s=stat(k,g);return s==='done'||s==='crossed'||(g.auto==='sleep'&&s==='wait')};
 function firstKey(){const ks=Object.keys(days).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();return ks[0]||todayKey()}
 function score(k){
   if(k>todayKey()||k<firstKey())return null;
   const gs=allGoals(k),D=peek(k)||{};
   const done=gs.filter(g=>stat(k,g)==='done');
-  const missed=gs.filter(g=>stat(k,g)==='missed');
+  const missed=gs.filter(g=>{const s=stat(k,g);return s==='missed'||s==='crossed'});
   const pct=Math.round(done.length/gs.length*100);
   return{k,pct,score:pct,done:done.length,total:gs.length,missed:missed.map(g=>g.name),remark:D.remark||''};
 }
@@ -324,35 +354,43 @@ function detail(k,g,s){
   if(g.auto==='wake'){const o=(D.opens||[]).find(x=>{const m=minOf(x);return m>=WAKE_FROM&&m<=WAKE_TO});
     return s==='done'?'Opened at '+tm(minOf(o)):s==='wait'?'Ticks itself when you open this app between 7:00 and 7:10 am':'App not opened between 7:00 and 7:10 am'}
   if(g.auto==='sleep')return s==='done'?'App not opened from 11:00 pm to 7:00 am':s==='missed'?'App opened during sleep hours':'Lights out at 11:00 pm. Opening the app before 7:00 am crosses this';
-  if(g.water)return s==='done'?'Done at '+tm(minOf(D.ticks[g.id])):s==='locked'?'Opens at '+tm(g.from):s==='missed'?'Missed':'Any time today';
-  const base=g.time+' · tick '+rng(g.win[0],g.win[1]);
-  if(s==='done')return base+' · done at '+tm(minOf(D.ticks[g.id]));
-  if(s==='seq'){const p=g.seq.find(x=>{const ps=stat(k,x);return ps==='open'||ps==='locked'||ps==='seq'});return base+' · tick '+p.name+' first'}
-  if(s==='missed')return base+' · missed';
-  return base;
+  const parts=[];
+  if(g.time)parts.push(g.time);
+  if(!g.water&&!g.free)parts.push('tick '+rng(g.win[0],g.win[1]));
+  if(s==='done')parts.push('done at '+tm(minOf(D.ticks[g.id])));
+  else if(s==='crossed')parts.push('crossed');
+  else if(s==='missed')parts.push('missed');
+  else if(s==='seq'){const p=blocker(k,g);if(p)parts.push('after '+p.name)}
+  else if(s==='locked'&&(g.water||g.free))parts.push('opens at '+tm(g.from));
+  return parts.join(' · ');
 }
 function rowHTML(k,g,extra){
-  const s=stat(k,g),D=peek(k)||{ticks:{}};
-  const canUntick=s==='done'&&!g.auto&&k===todayKey()&&(g.water||nowMin()<=g.win[1]);
-  const live=s==='open'||canUntick;
-  let sub=detail(k,g,s);if(extra)sub=esc(extra)+' · '+esc(sub);else sub=esc(sub);
-  return '<button class="g '+s+'" data-g="'+g.id+'" '+(live?'':'disabled ')+'aria-pressed="'+(s==='done')+'"><span class="box">'+(s==='done'?CHECK:s==='missed'?CROSS:'')+'</span><span><b>'+esc(g.name)+'</b><small>'+sub+'</small></span></button>';
+  const s=stat(k,g);
+  const sub=[extra,detail(k,g,s)].filter(Boolean).map(esc).join(' · ');
+  const icon=s==='done'?CHECK:s==='missed'||s==='crossed'?CROSS:s==='open'?DRAW:'';
+  return '<div class="g '+s+'" data-g="'+g.id+'" tabindex="0" role="group" aria-label="'+esc(g.name)+', '+s+'. Double-tap for options">'+
+    '<button type="button" class="box" data-box aria-label="'+(s==='open'?'Hold to tick ':'')+esc(g.name)+'">'+icon+'</button>'+
+    '<span><b>'+esc(g.name)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></div>';
 }
 function currentSection(k){
   const nm=nowMin();
   return sections(k).find(s=>nm<=s.to&&!s.goals.every(g=>resolved(k,g)))||null;
 }
+let viewSec=null,viewDay=null; /* section you tapped on the strip; null = follow the clock */
 function renderHome(){
   const k=todayKey(),D=day(k),dw=parseKey(k).getDay(),nm=nowMin();
+  if(viewDay!==k){viewDay=k;viewSec=null}
   $('#h-day').textContent=longDate(k);
   $('#h-sub').textContent=dw===0?'Sunday: morning goals only.':'Monday–Saturday goals.';
-  const secs=sections(k),cur=currentSection(k);
+  const secs=sections(k),live=currentSection(k);
+  const cur=secs.find(s=>s.id===viewSec)||live;
   const strip=$('#strip');strip.style.setProperty('--n',secs.length);
   strip.innerHTML=secs.map(s=>{
     const d=s.goals.filter(g=>stat(k,g)==='done').length;
-    const cls=cur&&cur.id===s.id?'now':'';
-    const state=s.goals.every(g=>resolved(k,g))?'Done':nm>s.to?'Closed':cur&&cur.id===s.id?'Now':'Later';
-    return '<div class="'+cls+'">'+s.label+'<small>'+d+'/'+s.goals.length+' · '+state+'</small></div>';
+    const isLive=live&&live.id===s.id;
+    const cls=(cur&&cur.id===s.id?'now':'')+(isLive?' live':'');
+    const state=s.goals.every(g=>resolved(k,g))?'Done':isLive?'Now':s.goals.some(g=>stat(k,g)==='open')?'Open':nm>s.to?'Past':'Later';
+    return '<button type="button" data-sec="'+s.id+'" class="'+cls+'" aria-pressed="'+!!(cur&&cur.id===s.id)+'">'+s.label+'<small>'+d+'/'+s.goals.length+' · '+state+'</small></button>';
   }).join('');
   let h='';
   const night=nm>=SLEEP_FROM||nm<WAKE_FROM;
@@ -367,17 +405,16 @@ function renderHome(){
   strip.hidden=false;
   if(!cur){
     const sc=score(k);
-    h='<div class="card"><header><h2>Day done</h2><span>'+(sc?sc.done+'/'+sc.total:'')+'</span></header><div class="note">'+(dw===0?'Rest of Sunday is yours.':'Sleep is checked tomorrow morning. Lights out by 11:00.')+'</div></div>';
+    h='<div class="card"><header><h2>Day done</h2><span>'+(sc?sc.done+'/'+sc.total:'')+'</span></header><div class="note">'+(dw===0?'Rest of Sunday is yours.':'Sleep is checked tomorrow morning. Lights out by 11:00.')+' Tap a section above to look back at it.</div></div>';
   }else{
-    h='<div class="card"><header><h2>'+cur.label+'</h2><span>'+tm(cur.from)+' – '+tm(cur.to)+'</span></header>';
+    h='<div class="card"><header><h2>'+cur.label+'</h2><span>'+tm(cur.from)+' – '+tm(cur.to)+(live&&cur.id!==live.id?' · <button class="btn hbtn" data-sec="'+live.id+'">Back to now</button>':'')+'</span></header>';
     if(nm<WAKE_FROM&&cur.id==='morning')h+='<div class="note warn">Sleep hours. Opening the app before 7:00 counts as phone use at night.</div>';
     if(cur.id==='afternoon'&&!D.gym){
       h+='<div class="ask"><b class="blk">Is your gym partner coming today?</b><div class="row"><button class="btn fill" data-gymset="partner">Yes, gym at 4:00<small>AI block 2 first, 1:50–3:45</small></button><button class="btn" data-gymset="solo">No, gym at 1:00<small>Gym first, AI block 2 3:50–6:15</small></button></div></div>';
     }else{
-      if(cur.id==='afternoon')h+='<div class="note">'+esc(SHIFT[D.gym].label)+' · <button class="btn" style="min-height:36px;padding:2px 10px" data-gymset="'+(D.gym==='solo'?'partner':'solo')+'">Switch</button> · no time limit on these ticks</div>';
+      if(cur.id==='afternoon')h+='<div class="note">'+esc(SHIFT[D.gym].label)+' · <button class="btn" style="min-height:36px;padding:2px 10px" data-gymset="'+(D.gym==='solo'?'partner':'solo')+'">Switch</button></div>';
       h+='<div>'+cur.goals.map(g=>rowHTML(k,g,g.id==='comm'?COMM[dw]:'')).join('')+'</div>';
-      const left=secs.filter(s=>s.from<cur.from).flatMap(s=>s.goals.filter(g=>g.water&&stat(k,g)==='open'));
-      if(left.length)h+='<div class="note">Still open from earlier</div>'+left.map(g=>rowHTML(k,g,secs.find(s=>s.goals.includes(g)).label)).join('');
+      h+='<div class="note">Hold the box to tick · double-tap a goal to cross or untick</div>';
       if(cur.id==='morning'){
         const yk=key(addDays(parseKey(k),-1)),ys=score(yk)?stat(yk,SLEEP):null;
         h+='<div class="note">Last night: '+(ys==='done'?'slept on time':ys==='missed'?'phone used in sleep hours':ys?'checking':'no record')+'</div>';
@@ -393,13 +430,173 @@ function renderScore(k){
   $('#score-now').textContent=sc?sc.score:'–';
   $('#score-note').textContent=sc?longDate(k)+' · '+sc.done+' of '+sc.total+' goals':'';
 }
+function pickSec(e){const b=e.target.closest('[data-sec]');if(!b)return false;const live=currentSection(todayKey());viewSec=live&&live.id===b.dataset.sec?null:b.dataset.sec;renderHome();return true}
+$('#strip').addEventListener('click',pickSec);
 $('#card').addEventListener('click',e=>{
+  if(pickSec(e))return;
   const set=e.target.closest('[data-gymset]');
   if(set){const k=todayKey();day(k).gym=set.dataset.gymset;save(k);render();return}
-  const b=e.target.closest('button.g');if(!b||b.disabled)return;
-  const k=todayKey(),g=allGoals(k).find(x=>x.id===b.dataset.g);if(!g)return;const s=stat(k,g),D=day(k);
-  if(s==='open')D.ticks[g.id]=Date.now();else if(s==='done')delete D.ticks[g.id];else return;
-  save(k);render();
+});
+
+/* ---------- tick, cross, untick ---------- */
+const HOLD=600;                                  /* ms of holding for a tick */
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const goalOf=id=>allGoals(todayKey()).find(x=>x.id===id);
+let busy=false,pend=false,hold=null;
+function done(){busy=false;hold=null;pend=false;render()}
+/* Haptic tap: Android vibrates; iPhone Safari has no vibration API, the hidden switch toggle gives a tap on iOS 18+. */
+let hapEl=null;
+function hap(){try{if(navigator.vibrate&&navigator.vibrate(15))return;if(!hapEl){hapEl=document.createElement('label');hapEl.setAttribute('aria-hidden','true');hapEl.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;hapEl.append(i);document.body.append(hapEl)}hapEl.click()}catch(e){}}
+function boxEl(id){return document.querySelector('#card .g[data-g="'+id+'"] .box')}
+function center(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+
+function why(k,g,s){
+  if(g.auto)return g.auto==='wake'?'Wake-up ticks itself between 7:00 and 7:10 am.':'Sleep is checked automatically.';
+  if(s==='seq'){const b=blocker(k,g);return 'Tick or cross '+(b?b.name:'the goal before')+' first.'}
+  if(s==='locked')return 'Opens at '+tm(g.water||g.free?g.from:g.win[0])+'.';
+  if(s==='missed')return 'Missed. The tick window has passed.';
+  return 'Double-tap the goal to change it.';
+}
+function startHold(e,box){
+  if(busy)return;
+  const row=box.closest('.g'),k=todayKey(),g=goalOf(row.dataset.g);if(!g)return;
+  const s=stat(k,g);
+  if(s!=='open'){toast(why(k,g,s));return}
+  e.preventDefault();busy=true;
+  const t0=performance.now(),sx=e.clientX||0,sy=e.clientY||0;
+  hold={row,box,g,raf:0,over:false};
+  row.classList.add('holding');
+  const step=now=>{if(!hold||hold.over)return;const p=Math.min(1,(now-t0)/HOLD);
+    box.style.setProperty('--p',p);box.style.setProperty('--a',(.6+p*3.4).toFixed(2));
+    if(p>=1)commit();else hold.raf=requestAnimationFrame(step)};
+  hold.raf=requestAnimationFrame(step);
+  const move=ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>30)stop()};
+  const stop=()=>{off();if(hold&&!hold.over){cancelAnimationFrame(hold.raf);row.classList.remove('holding');box.style.setProperty('--p',0);hold=null;busy=false;if(pend){pend=false;render()}}};
+  const off=()=>{removeEventListener('pointerup',stop);removeEventListener('pointercancel',stop);removeEventListener('pointermove',move);removeEventListener('keyup',stop);removeEventListener('blur',stop)};
+  hold.off=off;
+  if(e.type==='keydown')addEventListener('keyup',stop);else{addEventListener('pointerup',stop);addEventListener('pointercancel',stop);addEventListener('pointermove',move)}
+  addEventListener('blur',stop);
+}
+function commit(){
+  const h=hold;h.over=true;h.off();hap();
+  const k=todayKey(),D=day(k);D.ticks[h.g.id]=Date.now();delete D.cross[h.g.id];save(k);
+  h.row.classList.remove('holding');
+  if(calm()){done();return}
+  const from=center(h.box);
+  h.box.style.transition='none';h.box.style.setProperty('--p',0);h.box.innerHTML='';
+  stamp('tick',from,h.row,()=>{done();landFx(h.g.id,'tick')});
+}
+/* The big block stamp: pops out of the box, hangs over the goal, then drops back into the box. */
+function stamp(kind,from,row,end){
+  const r=row.getBoundingClientRect(),S=110,sc=40/S;
+  const cx=Math.min(innerWidth-S/2-14,Math.max(S/2+14,r.left+r.width/2)),cy=Math.max(S/2+70,r.top+r.height/2-30);
+  const el=document.createElement('div');el.className='fx stamp'+(kind==='cross'?' x':'');
+  el.innerHTML=(kind==='cross'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"><path pathLength="1" d="M5 5l14 14"/><path pathLength="1" d="M19 5L5 19"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"><path pathLength="1" d="M4 12l5 5L20 6"/></svg>');
+  document.body.append(el);
+  const dx=cx-from.x,dy=cy-from.y,at=(x,y,s,r)=>'translate('+(from.x-S/2+x)+'px,'+(from.y-S/2+y)+'px) scale('+s+') rotate('+r+'deg)';
+  const pop=kind==='cross'?[{transform:at(dx,dy,0,-30),opacity:0},{transform:at(dx,dy,1.25,8),opacity:1,offset:.22,easing:'ease-out'}]
+                          :[{transform:at(0,0,sc,0)},{transform:at(dx,dy,1.22,-12),offset:.26,easing:'cubic-bezier(.2,.9,.3,1)'}];
+  el.animate(pop.concat([
+    {transform:at(dx,dy,.94,4),offset:.38},
+    {transform:at(dx,dy,1,0),offset:.48},
+    {transform:at(dx,dy,1.04,0),offset:.66,easing:'cubic-bezier(.55,-0.45,.75,.95)'},
+    {transform:at(0,0,sc,0),opacity:1}]),{duration:900,fill:'forwards'});
+  el.querySelectorAll('path').forEach((p,i)=>p.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:200,delay:140+i*110,easing:'ease-out',fill:'forwards'}));
+  setTimeout(()=>ring(cx,cy,S,kind==='cross'?'#e4002b':null),210);
+  setTimeout(()=>{el.remove();end()},900);
+}
+function ring(x,y,size,color){
+  const el=document.createElement('div');el.className='fx';
+  el.style.cssText+='width:'+size+'px;height:'+size+'px;border:4px solid '+(color||'currentColor')+';color:var(--ink)';
+  document.body.append(el);
+  el.animate([{transform:'translate('+(x-size/2)+'px,'+(y-size/2)+'px) scale(1)',opacity:.9},{transform:'translate('+(x-size/2)+'px,'+(y-size/2)+'px) scale(1.9) rotate(8deg)',opacity:0}],{duration:420,easing:'ease-out'}).onfinish=()=>el.remove();
+}
+function landFx(id,kind){
+  const b=boxEl(id);if(!b)return;
+  b.classList.add('land');setTimeout(()=>b.classList.remove('land'),400);
+  const {x,y}=center(b);
+  ring(x,y,40,kind==='cross'?'#e4002b':null);
+  const n=kind==='cross'?6:12;
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div'),sz=5+Math.random()*6,red=kind==='cross'?i%2===0:i%4===0;
+    el.className='fx';el.style.cssText+='width:'+sz+'px;height:'+sz+'px;background:'+(red?'#e4002b':'var(--ink)');
+    document.body.append(el);
+    const a=kind==='cross'?Math.PI*(.15+.7*Math.random()):(i/n)*Math.PI*2+Math.random()*.4,d=kind==='cross'?26+Math.random()*20:34+Math.random()*30;
+    const p0='translate('+(x-sz/2)+'px,'+(y-sz/2)+'px)',p1='translate('+(x-sz/2+Math.cos(a)*d)+'px,'+(y-sz/2+Math.sin(a)*d)+'px) rotate('+(Math.random()*180)+'deg)';
+    el.animate([{transform:p0,opacity:1},{transform:p1,opacity:0}],{duration:450+Math.random()*200,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>el.remove();
+  }
+}
+function doCross(g){
+  const k=todayKey(),D=day(k),row=document.querySelector('#card .g[data-g="'+g.id+'"]');
+  D.cross[g.id]=Date.now();delete D.ticks[g.id];save(k);hap();
+  if(calm()||!row){render();return}
+  busy=true;
+  row.animate([{transform:'translateX(0)'},{transform:'translateX(-9px)'},{transform:'translateX(8px)'},{transform:'translateX(-5px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:300});
+  const b=row.querySelector('.box');
+  setTimeout(()=>stamp('cross',center(b),row,()=>{done();const r=document.querySelector('#card .g[data-g="'+g.id+'"]');if(r)r.classList.add('fresh');landFx(g.id,'cross')}),200);
+}
+/* Untick / undo cross: the mark peels off the box and falls away. */
+function doPeel(g,kind){
+  const k=todayKey(),D=day(k),b=boxEl(g.id);
+  if(kind==='tick')delete D.ticks[g.id];else delete D.cross[g.id];
+  save(k);hap();
+  if(calm()||!b){render();return}
+  const r=b.getBoundingClientRect(),el=document.createElement('div');
+  el.className='fx stamp'+(kind==='cross'?' x':'');el.style.boxShadow='none';
+  el.innerHTML=kind==='cross'?CROSS:CHECK;
+  document.body.append(el);
+  const sc=r.width/110,o='translate('+(r.left+r.width/2-55)+'px,'+(r.top+r.height/2-55)+'px)';
+  el.animate([{transform:o+' scale('+sc+')',opacity:1},{transform:o+' translate(-4px,-16px) scale('+sc*1.15+') rotate(-12deg)',opacity:1,offset:.25,easing:'ease-in'},{transform:o+' translate(30px,150px) scale('+sc*.8+') rotate(70deg)',opacity:0}],{duration:620}).onfinish=()=>el.remove();
+  render();
+  const nb=boxEl(g.id);if(nb){nb.classList.add('wob');setTimeout(()=>nb.classList.remove('wob'),450)}
+}
+
+/* ---------- options sheet (double-tap a goal) ---------- */
+let sheetFor=null;
+function openSheet(id){
+  if(busy)return;
+  const k=todayKey(),g=goalOf(id);if(!g)return;
+  const s=stat(k,g),acts=[];let msg='';
+  if(g.auto)msg=why(k,g,s);
+  else if(s==='done'){if(g.water||g.free||nowMin()<=g.win[1])acts.push(['untick','Untick','Back to not done']);else msg='The tick window is over, so this stays done.'}
+  else if(s==='crossed')acts.push(['uncross','Undo cross','Back to not done']);
+  else if(s==='missed')msg=why(k,g,s);
+  else{const b=blocker(k,g);if(b)msg='Tick or cross '+b.name+' first.';else{acts.push(['cross','Cross it','Not done today. The next goal opens.','x']);if(s==='open')msg='Or hold the box to tick it.'}}
+  sheetFor={id,back:document.activeElement};
+  $('#sheet').innerHTML='<h3 id="sheet-t">'+esc(g.name)+'</h3>'+(msg?'<p>'+esc(msg)+'</p>':'')+
+    acts.map(a=>'<button class="btn '+(a[3]||'fill')+'" data-act="'+a[0]+'">'+a[1]+'<small>'+a[2]+'</small></button>').join('')+
+    '<button class="btn" data-act="close">'+(acts.length?'Cancel':'OK')+'</button>';
+  $('#sheetback').hidden=false;$('#sheet').hidden=false;
+  if(!calm()){$('#sheet').animate([{transform:'translateY(110%)'},{transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1)'});$('#sheetback').animate([{opacity:0},{opacity:1}],{duration:200})}
+  $('#sheet').querySelector('button').focus();
+}
+function closeSheet(){if(!sheetFor)return;const back=sheetFor.back;sheetFor=null;$('#sheet').hidden=true;$('#sheetback').hidden=true;if(back&&back.isConnected)back.focus()}
+$('#sheetback').addEventListener('click',closeSheet);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetFor)closeSheet()});
+$('#sheet').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||!sheetFor)return;
+  const g=goalOf(sheetFor.id),act=b.dataset.act;closeSheet();if(!g)return;
+  const k=todayKey(),s=stat(k,g);
+  if(act==='cross'&&pending(s)&&!blocker(k,g))doCross(g);
+  if(act==='untick'&&s==='done')doPeel(g,'tick');
+  if(act==='uncross'&&s==='crossed')doPeel(g,'cross');
+});
+
+/* gestures on the goal list */
+let lastTap={id:null,t:0};
+$('#card').addEventListener('pointerdown',e=>{const box=e.target.closest('[data-box]');if(box&&e.button<=0)startHold(e,box)});
+$('#card').addEventListener('contextmenu',e=>{if(e.target.closest('.g'))e.preventDefault()});
+$('#card').addEventListener('pointerup',e=>{
+  if(e.target.closest('[data-box]'))return;
+  const row=e.target.closest('.g');if(!row)return;
+  const t=Date.now();
+  if(lastTap.id===row.dataset.g&&t-lastTap.t<350){lastTap={id:null,t:0};openSheet(row.dataset.g)}else lastTap={id:row.dataset.g,t};
+});
+$('#card').addEventListener('keydown',e=>{
+  const box=e.target.closest('[data-box]');
+  if(box&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)startHold(e,box);return}
+  const row=e.target.closest('.g');
+  if(row&&e.target===row&&e.key==='Enter'){e.preventDefault();openSheet(row.dataset.g)}
 });
 
 /* ---------- graph ---------- */
@@ -463,7 +660,7 @@ function readout(){
   if(!s){el.innerHTML='<div class="top2"><h3>'+esc(longDate(p.k))+'</h3><span class="big">–</span></div><p class="mute">No record for this day.</p>';return}
   let h='<div class="top2"><h3>'+esc(longDate(p.k))+'</h3><span class="big">'+s.score+'</span></div>';
   h+='<p>'+s.done+' of '+s.total+' goals</p>';
-  if(s.missed.length)h+='<p><b>Missed:</b> '+esc(s.missed.join(', '))+'</p>';
+  if(s.missed.length)h+='<p><b>Missed or crossed:</b> '+esc(s.missed.join(', '))+'</p>';
   if(editing)h+='<textarea id="r-edit">'+esc(s.remark)+'</textarea><div style="display:flex;gap:8px"><button class="btn fill" id="r-save">Save remark</button><button class="btn" id="r-cancel">Cancel</button></div>';
   else h+='<p><b>Remark:</b> '+(s.remark?esc(s.remark):'<span class="mute">none</span>')+'</p><div><button class="btn" id="r-edit-btn">'+(s.remark?'Edit remark':'Add remark')+'</button></div>';
   el.innerHTML=h;
@@ -516,7 +713,7 @@ $('#heat').addEventListener('click',e=>{const b=e.target.closest('button[data-k]
 
 /* ---------- timetable ---------- */
 const MORN=[['7:00–7:15','Wake up','Water, brush, face wash. Open this app between 7:00 and 7:10.'],['7:15–7:25','Meditate','10 minutes, plain timer.'],['7:25–9:30','DSA','2–3 new problems + 1–2 revision.'],['9:30–9:45','Bath','Full bath + hair-care routine.'],['9:45–10:15','Breakfast + reading','Read while eating, no screen.'],['10:15–12:45','AI prep — block 1','Current roadmap topic.']];
-const EVE=[['6:30–7:15','Communication','Mon, Wed, Thu HR · Tue, Fri project defense · Sat job applications.'],['7:15–7:45','Recall + plan','Write what you learned from memory. Pick tomorrow’s first problem.'],['7:45–8:30','Free','Offline.'],['8:30–9:15','Dinner + 1 episode','The only entertainment slot. 45 min max.'],['9:15–10:15','Wind down','Reading, no reels.'],['10:15–10:30','Face care + hair care','Tick it 10:30–10:40.'],['10:30–10:45','Phone away','Out of arm’s reach.'],['10:45–11:00','Bed','Lights out at 11:00.']];
+const EVE=[['6:30–7:15','Communication','Mon, Wed, Thu HR · Tue, Fri project defense · Sat job applications.'],['7:15–7:45','Recall + plan','Write what you learned from memory. Pick tomorrow’s first problem.'],['7:45–8:30','Free','Offline.'],['8:30–9:15','Dinner + 1 episode','The only entertainment slot. 45 min max.'],['9:15–10:15','Wind down','Reading, no reels.'],['10:15–10:30','Face care + hair care','Skin + hair routine.'],['10:30–10:45','Phone away','Out of arm’s reach.'],['10:45–11:00','Bed','Lights out at 11:00.']];
 const TT={
   solo:MORN.concat([['12:45–1:00','Get ready','Travel to gym.',1],['1:00–2:15','Gym','Today’s split. Wednesday is short, done by about 1:45.',1],['2:15–2:45','Rinse + shake','Whey + milk + creatine.',1],['2:45–3:30','Lunch + reading','Read while eating.'],['3:30–3:50','Rest','20 min max.'],['3:50–6:15','AI prep — block 2','Saturday: weekly revision + aptitude.'],['6:15–6:30','Break','Walk, water.']]).concat(EVE),
   partner:MORN.concat([['12:45–1:30','Lunch + reading','Read while eating.'],['1:30–1:50','Rest','20 min max.'],['1:50–3:45','AI prep — block 2','Saturday: weekly revision + aptitude.'],['3:45–4:00','Get ready','Meet your gym partner.',1],['4:00–5:30','Gym with partner','Today’s split.',1],['5:30–6:00','Rinse + shake','Whey + milk + creatine.',1],['6:00–6:30','Break','Walk, water.']]).concat(EVE),
@@ -569,6 +766,7 @@ function route(){
   closeNav();render();
 }
 function render(){
+  if(busy){pend=true;return}
   const v=VIEWS.find(x=>!$('#v-'+x).hidden)||'goals';
   if(v==='goals')renderHome();if(v==='graph')renderGraph();if(v==='heatmap')renderHeat();if(v==='timetable')renderTT();if(v==='gym')renderGym();
 }
@@ -577,7 +775,7 @@ $('#menu').addEventListener('click',()=>{const o=!$('#nav').classList.contains('
 $('#shade').addEventListener('click',closeNav);
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){recordOpen();render()}});
-setInterval(()=>{if(document.visibilityState==='visible'&&!editing)render()},30000);
+setInterval(()=>{if(document.visibilityState==='visible'&&!editing&&!sheetFor)render()},30000);
 
 recordOpen();
 route();
