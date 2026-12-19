@@ -289,8 +289,8 @@ const WAKE={id:'wake',name:'Wake up at 7',auto:'wake'};
 const SLEEP={id:'sleep',name:'Sleep by 11',auto:'sleep'};
 const water=(n)=>({id:'water'+n,name:'Drink 1 litre of water',water:true});
 const SHIFT={
-  solo:{label:'Gym at 1:00 (alone)',goals:()=>[blk('gym','Gym','13:00','14:15'),fr('post','Post-workout: rinse + shake','14:15','14:45'),blk('rest','Rest (after lunch 2:45–3:30)','15:30','15:50'),fr('ai2','AI prep — block 2','15:50','18:15')]},
-  partner:{label:'Gym at 4:00 (with partner)',goals:()=>[blk('rest','Rest (after lunch 12:45–1:30)','13:30','13:50'),fr('ai2','AI prep — block 2','13:50','15:45'),blk('gym','Gym with partner','16:00','17:30'),fr('post','Post-workout: rinse + shake','17:30','18:00')]}
+  solo:{label:'Gym at 1:00 (alone)',goals:()=>[fr('gym','Gym','13:00','14:15'),fr('post','Post-workout: rinse + shake','14:15','14:45'),blk('rest','Rest (after lunch 2:45–3:30)','15:30','15:50'),fr('ai2','AI prep — block 2','15:50','18:15')]},
+  partner:{label:'Gym at 4:00 (with partner)',goals:()=>[blk('rest','Rest (after lunch 12:45–1:30)','13:30','13:50'),fr('ai2','AI prep — block 2','13:50','15:45'),fr('gym','Gym with partner','16:00','17:30'),fr('post','Post-workout: rinse + shake','17:30','18:00')]}
 };
 /* Each section's goals, in order. Strict sequence: a goal can't be ticked while any earlier goal in its section is still waiting. Tick it or cross it to move on. Water is outside the sequence: tick it any time once its section starts. */
 function sections(k){
