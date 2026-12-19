@@ -298,7 +298,7 @@ function sections(k){
   const secs=dw===0?[
     {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:25'),goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA revision','7:25','8:30'),fr('bath','Bath + breakfast','8:30','9:15'),blk('review','Week review or revision','9:15','12:15')]}
   ]:[
-    {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:55'),goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA','7:25','9:30'),fr('bath','Bath','9:30','9:45'),blk('breakfast','Breakfast + reading','9:45','10:15'),fr('ai1','AI prep — block 1','10:15','12:45'),water(1)]},
+    {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:55'),goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA','7:25','9:30'),fr('bath','Bath','9:30','9:45'),fr('breakfast','Breakfast + reading','9:45','10:15'),fr('ai1','AI prep — block 1','10:15','12:45'),water(1)]},
     {id:'afternoon',label:'Afternoon',from:hm('12:45'),to:hm('18:30'),goals:SHIFT[D.gym||'solo'].goals().concat([water(2)])},
     {id:'evening',label:'Evening',from:hm('18:30'),to:SLEEP_FROM-1,goals:[fr('comm','Communication','18:30','19:15'),fr('recall','Recall + plan','19:15','19:45'),fr('groom','Face care + hair care','22:15','22:30'),water(3),SLEEP]}
   ];
