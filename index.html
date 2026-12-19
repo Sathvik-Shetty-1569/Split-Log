@@ -134,6 +134,11 @@ textarea{width:100%;min-height:76px;border:3px solid var(--ink);background:var(-
       <span class="big" id="score-now">–</span>
       <small class="mute" id="score-note"></small>
     </div>
+    <div class="panel">
+      <span class="blk">Sound</span>
+      <button class="btn" id="snd" aria-pressed="true">On</button>
+      <small class="mute">Plays nothing while your phone is on silent.</small>
+    </div>
   </div>
 </section>
 
@@ -438,6 +443,66 @@ $('#card').addEventListener('click',e=>{
   if(set){const k=todayKey();day(k).gym=set.dataset.gymset;save(k);render();return}
 });
 
+/* ---------- sound: made in code with Web Audio, no files ---------- */
+const SND='goaltracker.sound';
+let soundOn=true;try{soundOn=localStorage.getItem(SND)!=='off'}catch(e){}
+let AC=null,OUT=null,holdSnd=null;
+function ac(){
+  if(!soundOn)return null;
+  try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();OUT=AC.createGain();OUT.gain.value=.7;OUT.connect(AC.destination)}
+    if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}
+}
+function tone(c,o){
+  const t=c.currentTime+(o.at||0),osc=c.createOscillator(),g=c.createGain();
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(o.f0,t);if(o.f1)osc.frequency.exponentialRampToValueAtTime(o.f1,t+o.dur);
+  if(o.detune)osc.detune.value=o.detune;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.2,t+(o.attack||.006));g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
+  let node=osc;if(o.lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;osc.connect(f);node=f}
+  node.connect(g).connect(OUT);osc.start(t);osc.stop(t+o.dur+.03);
+}
+function noise(c,o){
+  const t=c.currentTime+(o.at||0),n=Math.floor(c.sampleRate*o.dur),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  src.buffer=buf;f.type='bandpass';f.frequency.value=o.freq||1500;f.Q.value=o.q||1;g.gain.value=o.vol||.2;
+  src.connect(f).connect(g).connect(OUT);src.start(t);
+}
+/* Hold: a buzzing tone that rises with the fill and trembles at the same speed as the box shakes. */
+function holdStart(){
+  const c=ac();if(!c)return;holdStop(false);
+  const t=c.currentTime,o=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),depth=c.createGain(),f=c.createBiquadFilter();
+  o.type='triangle';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(620,t+HOLD/1000);
+  f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(3200,t+HOLD/1000);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.05);g.gain.linearRampToValueAtTime(.16,t+HOLD/1000);
+  lfo.type='square';lfo.frequency.value=14;depth.gain.setValueAtTime(.02,t);depth.gain.linearRampToValueAtTime(.07,t+HOLD/1000);
+  lfo.connect(depth).connect(g.gain);o.connect(f).connect(g).connect(OUT);o.start(t);lfo.start(t);
+  holdSnd={o,g,lfo};
+}
+function holdStop(cancelled){
+  if(!holdSnd||!AC)return;const{o,g,lfo}=holdSnd,t=AC.currentTime;holdSnd=null;
+  g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(g.gain.value,.0001),t);
+  if(cancelled){o.frequency.cancelScheduledValues(t);o.frequency.setValueAtTime(o.frequency.value,t);o.frequency.exponentialRampToValueAtTime(90,t+.16);g.gain.exponentialRampToValueAtTime(.0001,t+.18)}
+  else g.gain.exponentialRampToValueAtTime(.0001,t+.04);
+  o.stop(t+.2);lfo.stop(t+.2);
+}
+const SFX={
+  /* the stamp pops out of the box */
+  pop(c){noise(c,{dur:.06,freq:2400,q:.8,vol:.35});tone(c,{type:'sine',f0:320,f1:1100,dur:.09,vol:.25})},
+  /* it lands: a thunk and a bright two-note chime */
+  tick(c){tone(c,{type:'sine',f0:170,f1:55,dur:.14,vol:.5});noise(c,{dur:.04,freq:900,vol:.25});
+    tone(c,{type:'triangle',f0:1046.5,dur:.45,vol:.22,at:.02});tone(c,{type:'triangle',f0:1568,dur:.55,vol:.18,at:.09});tone(c,{type:'sine',f0:2093,dur:.4,vol:.06,at:.09})},
+  /* cross: a low 'nope' buzz while the row shakes */
+  nope(c){tone(c,{type:'sawtooth',f0:196,dur:.24,vol:.13,lp:900});tone(c,{type:'sawtooth',f0:185,dur:.24,vol:.13,lp:900})},
+  /* the red X slams into the box */
+  slam(c){tone(c,{type:'sine',f0:130,f1:40,dur:.24,vol:.6});noise(c,{dur:.09,freq:500,q:.7,vol:.4})},
+  /* untick / undo cross: the mark peels off and falls */
+  peel(c){noise(c,{dur:.05,freq:3500,q:2,vol:.18});tone(c,{type:'triangle',f0:880,f1:170,dur:.34,vol:.18,at:.03});tone(c,{type:'sine',f0:260,f1:200,dur:.08,vol:.15,at:.38})}
+};
+function sfx(name){const c=ac();if(c&&SFX[name])try{SFX[name](c)}catch(e){}}
+function paintSnd(){const b=$('#snd');b.textContent=soundOn?'On':'Off';b.setAttribute('aria-pressed',String(soundOn));b.classList.toggle('fill',soundOn)}
+$('#snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem(SND,soundOn?'on':'off')}catch(e){}paintSnd();if(soundOn)sfx('pop')});
+paintSnd();
+
 /* ---------- tick, cross, untick ---------- */
 const HOLD=600;                                  /* ms of holding for a tick */
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -465,23 +530,23 @@ function startHold(e,box){
   e.preventDefault();busy=true;
   const t0=performance.now(),sx=e.clientX||0,sy=e.clientY||0;
   hold={row,box,g,raf:0,over:false};
-  row.classList.add('holding');
+  row.classList.add('holding');holdStart();
   const step=now=>{if(!hold||hold.over)return;const p=Math.min(1,(now-t0)/HOLD);
     box.style.setProperty('--p',p);box.style.setProperty('--a',(.6+p*3.4).toFixed(2));
     if(p>=1)commit();else hold.raf=requestAnimationFrame(step)};
   hold.raf=requestAnimationFrame(step);
   const move=ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>30)stop()};
-  const stop=()=>{off();if(hold&&!hold.over){cancelAnimationFrame(hold.raf);row.classList.remove('holding');box.style.setProperty('--p',0);hold=null;busy=false;if(pend){pend=false;render()}}};
+  const stop=()=>{off();if(hold&&!hold.over){cancelAnimationFrame(hold.raf);holdStop(true);row.classList.remove('holding');box.style.setProperty('--p',0);hold=null;busy=false;if(pend){pend=false;render()}}};
   const off=()=>{removeEventListener('pointerup',stop);removeEventListener('pointercancel',stop);removeEventListener('pointermove',move);removeEventListener('keyup',stop);removeEventListener('blur',stop)};
   hold.off=off;
   if(e.type==='keydown')addEventListener('keyup',stop);else{addEventListener('pointerup',stop);addEventListener('pointercancel',stop);addEventListener('pointermove',move)}
   addEventListener('blur',stop);
 }
 function commit(){
-  const h=hold;h.over=true;h.off();hap();
+  const h=hold;h.over=true;h.off();hap();holdStop(false);sfx('pop');
   const k=todayKey(),D=day(k);D.ticks[h.g.id]=Date.now();delete D.cross[h.g.id];save(k);
   h.row.classList.remove('holding');
-  if(calm()){done();return}
+  if(calm()){done();sfx('tick');return}
   const from=center(h.box);
   h.box.style.transition='none';h.box.style.setProperty('--p',0);h.box.innerHTML='';
   stamp('tick',from,h.row,()=>{done();landFx(h.g.id,'tick')});
@@ -513,6 +578,7 @@ function ring(x,y,size,color){
 }
 function landFx(id,kind){
   const b=boxEl(id);if(!b)return;
+  sfx(kind==='cross'?'slam':'tick');
   b.classList.add('land');setTimeout(()=>b.classList.remove('land'),400);
   const {x,y}=center(b);
   ring(x,y,40,kind==='cross'?'#e4002b':null);
@@ -528,8 +594,8 @@ function landFx(id,kind){
 }
 function doCross(g){
   const k=todayKey(),D=day(k),row=document.querySelector('#card .g[data-g="'+g.id+'"]');
-  D.cross[g.id]=Date.now();delete D.ticks[g.id];save(k);hap();
-  if(calm()||!row){render();return}
+  D.cross[g.id]=Date.now();delete D.ticks[g.id];save(k);hap();sfx('nope');
+  if(calm()||!row){render();sfx('slam');return}
   busy=true;
   row.animate([{transform:'translateX(0)'},{transform:'translateX(-9px)'},{transform:'translateX(8px)'},{transform:'translateX(-5px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:300});
   const b=row.querySelector('.box');
@@ -539,7 +605,7 @@ function doCross(g){
 function doPeel(g,kind){
   const k=todayKey(),D=day(k),b=boxEl(g.id);
   if(kind==='tick')delete D.ticks[g.id];else delete D.cross[g.id];
-  save(k);hap();
+  save(k);hap();sfx('peel');
   if(calm()||!b){render();return}
   const r=b.getBoundingClientRect(),el=document.createElement('div');
   el.className='fx stamp'+(kind==='cross'?' x':'');el.style.boxShadow='none';
