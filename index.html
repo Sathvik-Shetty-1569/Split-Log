@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily goals</title>
-<meta name="claude:search" content="A personal daily goal tracker with morning, afternoon and evening checklists that can only be ticked inside each goal's time window. It shows one goal card at a time, a scrubbable progress graph by day, week, month and year with remarks, a monthly heatmap of complete days, weekday and Sunday timetables, and a gym split. Black and white block design, like a habit tracker or planner app.">
+<meta name="claude:search" content="A personal daily goal tracker and 3D muscle-level body view, with morning, afternoon and evening checklists that can only be ticked inside each goal's time window. It shows one goal card at a time, a scrubbable progress graph by day, week, month and year with remarks, a monthly heatmap of complete days, weekday and Sunday timetables, and a gym split. Black and white block design, like a habit tracker or planner app.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%23000%22/%3E%20%3Crect%20x%3D%2272%22%20y%3D%22256%22%20width%3D%2272%22%20height%3D%2272%22%20fill%3D%22%23fff%22/%3E%20%3Crect%20x%3D%22144%22%20y%3D%22328%22%20width%3D%2272%22%20height%3D%2272%22%20fill%3D%22%23fff%22/%3E%20%3Crect%20x%3D%22216%22%20y%3D%22256%22%20width%3D%2272%22%20height%3D%2272%22%20fill%3D%22%23fff%22/%3E%20%3Crect%20x%3D%22288%22%20y%3D%22184%22%20width%3D%2272%22%20height%3D%2272%22%20fill%3D%22%23fff%22/%3E%20%3Crect%20x%3D%22360%22%20y%3D%22112%22%20width%3D%2272%22%20height%3D%2272%22%20fill%3D%22%23e4002b%22/%3E%20%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Daily goals">
@@ -54,6 +54,7 @@ main>section{display:flex;flex-direction:column;gap:18px}
   <a href="#heatmap">Heatmap</a>
   <a href="#timetable">Timetable</a>
   <a href="#gym">Gym</a>
+  <a href="#body">Body</a>
   <div class="foot" id="syncnote">Loading saved days…</div>
 </nav>
 <div>
@@ -218,6 +219,30 @@ tr.gymrow td{background:var(--soft)}
     <button class="btn fill" id="close-log" style="align-self:flex-start;position:sticky;top:72px;z-index:4;font-size:18px">‹ Back to split</button>
     <div id="gymlog" title="Split Log"><p><a href="https://claude.ai/artifact/QppvFhtC25e2JsqQJ7cCPA">Open Split Log</a> to log your sets.</p></div>
   </div>
+</section>
+
+<style>
+#bodystage{position:relative;height:min(62vh,560px);min-height:380px;border:3px solid var(--ink);background:radial-gradient(circle at 50% 40%,var(--soft),var(--bg) 70%);overflow:hidden}
+#bodycv{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#bodyfx{position:absolute;inset:0;pointer-events:none}
+.lvpop{position:absolute;white-space:nowrap;background:var(--red);color:#fff;font-weight:900;font-stretch:115%;font-size:18px;padding:4px 10px;box-shadow:4px 4px 0 var(--ink)}
+.lvpop.down{background:var(--mute)}
+.bodykey{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);background:var(--bg);padding:4px 8px;border:2px solid var(--ink)}
+.bodykey i{width:14px;height:14px;display:block;border:1px solid var(--ink)}
+.lvbar{display:inline-flex;gap:2px;vertical-align:middle}.lvbar i{width:9px;height:14px;border:1.5px solid var(--ink);display:block}.lvbar i.f{background:var(--ink)}.lvbar i.r{background:var(--red);border-color:var(--red)}
+.muslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));border:3px solid var(--ink)}
+.mus{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;gap:10px;align-items:center;text-align:left;border:0;border-bottom:2px solid var(--ink);background:var(--bg);padding:10px 14px;min-height:54px}
+.mus .nm{font-weight:850;font-stretch:112%}.mus small{display:block;font-weight:500;font-stretch:100%;font-size:13px;color:var(--mute)}
+.mus b{font-weight:900;font-stretch:115%;font-size:20px;text-align:right}
+.mus.on{background:var(--ink);color:var(--bg)}.mus.on small{color:inherit;opacity:.75}.mus.on .lvbar i{border-color:var(--bg)}.mus.on .lvbar i.f{background:var(--bg)}
+</style>
+<section id="v-body" hidden>
+  <div><h1>Body</h1><p class="lead">Drag sideways to spin. Tap a muscle to see its numbers.</p></div>
+  <div id="bodystage"><canvas id="bodycv" aria-label="3D body. Muscle levels are listed below."></canvas><div id="bodyfx"></div>
+    <div class="bodykey" aria-hidden="true">LV 1<i style="background:#b4b4b4"></i><i style="background:#666"></i><i style="background:#141414"></i><i style="background:#e4002b"></i>10</div></div>
+  <div class="read" id="musinfo"></div>
+  <div class="muslist" id="muslist"></div>
+  <p class="lead" id="bodynote" style="font-size:14px"></p>
 </section>
 
 </main>
@@ -822,14 +847,253 @@ async function openLog(){
 function closeLog(){$('#logwrap').hidden=true;$('#logwrap').style.display='';$('#gymhome').hidden=false;scrollTo(0,0)}
 $('#open-log').addEventListener('click',openLog);$('#close-log').addEventListener('click',closeLog);
 
+/* ---------- body: 3D muscle levels from Split Log history ---------- */
+/* Split Log saves its sessions in this browser under 'splitlog.sessions' (same site on GitHub Pages). */
+const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+const BODY_LV='goaltracker.bodylv';
+const MUS={chest:'Chest',fdelt:'Front shoulders',sdelt:'Side shoulders',rdelt:'Rear shoulders',biceps:'Biceps',triceps:'Triceps',forearms:'Forearms',abs:'Abs',lats:'Lats',upback:'Upper back',lowback:'Lower back',glutes:'Glutes',quads:'Quads',hams:'Hamstrings',calves:'Calves'};
+/* Which muscles each Split Log exercise trains. 1 = main muscle, 0.5 = helper (same rule as the Split Log plan). */
+const EXM={
+  bench:{chest:1,fdelt:.5,triceps:.5},incline:{chest:1,fdelt:.5,triceps:.5},pecdeck:{chest:1},mffly:{chest:1},dips:{chest:1,triceps:.5,fdelt:.5},
+  shpress:{fdelt:1,sdelt:.5,triceps:.5},lateral:{sdelt:1},reardelt:{rdelt:1,upback:.5},
+  pulldown:{lats:1,biceps:.5,upback:.5},pullup:{lats:1,biceps:.5,upback:.5},row:{upback:1,lats:.5,biceps:.5},rowB:{upback:1,rdelt:.5,biceps:.5},
+  preacher:{biceps:1},hammer:{biceps:1,forearms:.5},cablecurl:{biceps:1},ohtri:{triceps:1},ohtriB:{triceps:1},
+  forearm:{forearms:1},revwrist:{forearms:1},deadhang:{forearms:1},coremachine:{abs:1},kneeraise:{abs:1},
+  hack:{quads:1,glutes:.5},split:{quads:1,glutes:.5},legpress:{quads:1,glutes:.5},legext:{quads:1},wallsit:{quads:1},
+  hamcurl:{hams:1},rdl:{hams:1,glutes:.5,lowback:.5},backext:{lowback:1,glutes:.5,hams:.5},
+  calfstand:{calves:1},calfpress:{calves:1},calf:{calves:1},calfseat:{calves:1}
+};
+const EXN={bench:'Flat chest press',incline:'Incline press',pecdeck:'Pec deck fly',mffly:'Chest fly',dips:'Dips',shpress:'Shoulder press',lateral:'Lateral raise',reardelt:'Reverse pec deck',pulldown:'Lat pulldown',pullup:'Pull-up',row:'Seated row (neutral)',rowB:'Seated row (overhand)',preacher:'Incline dumbbell curl',hammer:'Hammer curl',cablecurl:'Cable curl',ohtri:'Overhead triceps ext.',ohtriB:'Overhead triceps ext.',forearm:'Forearm curl',revwrist:'Reverse wrist curl',deadhang:'Dead hang',coremachine:'Abs machine',kneeraise:'Leg raise',hack:'Hack squat',split:'Split squat',legpress:'Leg press',legext:'Leg extension',wallsit:'Wall sit',hamcurl:'Hamstring curl',rdl:'Romanian deadlift',backext:'Back extension',calfstand:'Standing calf raise',calfpress:'Leg press calf raise',calf:'Calf raise',calfseat:'Seated calf raise'};
+const TIMED={deadhang:1,wallsit:1};
+const LBK=0.45359237,DAY=864e5;
+
+function gymSessions(){try{const a=JSON.parse(localStorage.getItem('splitlog.sessions')||'[]');return Array.isArray(a)?a.filter(s=>s&&s.ts&&s.sets):[]}catch(e){return[]}}
+/* Level 1–10 = 60% weekly sets + 40% strength gain.
+   Sets: 20 hard sets a week or more scores full (10–20 is the usual growth range).
+   Strength: best estimated max (Epley: weight × (1 + reps/30)) in your latest 2 sessions vs your first 2; +20% or more scores full, no change scores about a third. */
+function muscleStats(){
+  const ss=gymSessions().sort((a,b)=>a.ts-b.ts),now=Date.now(),out={};
+  Object.keys(MUS).forEach(m=>out[m]={sets:0,spw:0,gain:null,gw:0,best:{},level:0});
+  if(!ss.length)return{out,ss};
+  const first=ss[0].ts,win=Math.max(7,Math.min(28,(now-first)/DAY)),from=now-win*DAY,weeks=win/7;
+  const perEx={};
+  ss.forEach(s=>Object.keys(s.sets).forEach(id=>{
+    const map=EXM[id];if(!map)return;
+    const arr=(s.sets[id]||[]).filter(x=>(x.r||0)>0||(x.l||0)>0);if(!arr.length)return;
+    if(s.ts>=from)Object.keys(map).forEach(m=>out[m].sets+=arr.length*map[m]);
+    let e=0;
+    arr.forEach(x=>{const r=x.l!=null?Math.min(x.r||0,x.l||0):(x.r||0),kg=(x.w||0)*(x.u==='lb'?LBK:1);e=Math.max(e,TIMED[id]||!kg?r:kg*(1+r/30));
+      Object.keys(map).forEach(m=>{if(map[m]<1)return;const b=out[m].best[id];if(x.w&&(!b||kg>b.kg))out[m].best[id]={kg,w:x.w,u:x.u||'kg',r:x.r}})});
+    (perEx[id]=perEx[id]||[]).push({ts:s.ts,e});
+  }));
+  Object.keys(perEx).forEach(id=>{
+    const h=perEx[id];if(h.length<2||h[h.length-1].ts-h[0].ts<7*DAY)return;
+    const a=h.slice(0,2),b=h.slice(-2),avg=x=>x.reduce((t,y)=>t+y.e,0)/x.length,base=avg(a);if(!base)return;
+    const g=(avg(b)-base)/base;
+    Object.entries(EXM[id]).forEach(([m,w])=>{const o=out[m];o.gain=((o.gain||0)*o.gw+g*w)/(o.gw+w);o.gw+=w});
+  });
+  Object.values(out).forEach(o=>{
+    o.spw=o.sets/weeks;
+    if(!o.sets&&o.gain==null){o.level=0;return}
+    const V=Math.min(1,o.spw/20),S=o.gain==null?null:Math.max(0,Math.min(1,.35+o.gain*3.25));
+    o.level=Math.max(1,Math.min(10,Math.round(1+9*(S==null?V:.6*V+.4*S))));
+  });
+  return{out,ss,weeks};
+}
+function tagOf(stats,id){
+  const ranked=Object.keys(MUS).filter(m=>stats[m].level>0).sort((a,b)=>stats[b].level-stats[a].level||stats[b].spw-stats[a].spw);
+  const L=stats[id].level;
+  if(!L||L<=3||ranked.slice(-3).includes(id))return'Lagging';
+  if(ranked.slice(0,3).includes(id)&&L>=6)return'Primary';
+  return'Regular';
+}
+
+let B=null;   /* the 3D scene, built once */
+let bodyStats=null,bodySel=null,bodyBusy=false;
+const dark=()=>document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+
+async function openBody(){
+  const S=muscleStats();bodyStats=S.out;
+  $('#bodynote').textContent=S.ss.length?'From your last '+S.ss.length+' Split Log sessions on this device. Sets are counted over the last '+Math.round((S.weeks||1)*7)+' days.':'No Split Log sessions on this device yet. Log a workout in Gym › Open Split Log and come back.';
+  renderMusList();renderMusInfo();
+  try{if(!B)B=await buildBody()}catch(e){$('#bodystage').innerHTML='<p class="mute" style="padding:18px">The 3D body needs an internet connection the first time it loads.</p>';return}
+  B.resize();B.start();
+  let old=null;try{old=JSON.parse(localStorage.getItem(BODY_LV)||'null')}catch(e){}
+  const now=Object.fromEntries(Object.keys(MUS).map(m=>[m,bodyStats[m].level]));
+  if(!S.ss.length){B.setAll(now);return}
+  if(bodyBusy)return;
+  if(calm()){B.setAll(now)}
+  else if(!old){bodyBusy=true;await B.buildUp(now);bodyBusy=false}
+  else{
+    B.setAll(old.levels||{});
+    const ch=Object.keys(MUS).filter(m=>(old.levels||{})[m]!==now[m]).map(m=>({id:m,from:(old.levels||{})[m]||0,to:now[m]})).sort((a,b)=>(b.to-b.from)-(a.to-a.from));
+    if(ch.length){bodyBusy=true;for(const c of ch){if($('#v-body').hidden)break;await B.change(c)}B.setAll(now);bodyBusy=false}
+  }
+  try{localStorage.setItem(BODY_LV,JSON.stringify({levels:now,ts:Date.now()}))}catch(e){}
+}
+function closeBody(){if(B)B.stop()}
+
+function lvBar(L){let h='<span class="lvbar" aria-hidden="true">';for(let i=1;i<=10;i++)h+='<i class="'+(i<=L?(L>=9?'r':'f'):'')+'"></i>';return h+'</span>'}
+function renderMusList(){
+  const st=bodyStats;if(!st)return;
+  const ids=Object.keys(MUS).sort((a,b)=>st[b].level-st[a].level||st[b].spw-st[a].spw);
+  $('#muslist').innerHTML=ids.map(m=>'<button class="mus'+(bodySel===m?' on':'')+'" data-mus="'+m+'"><span class="nm">'+MUS[m]+'<small>'+tagOf(st,m)+'</small></span>'+lvBar(st[m].level)+'<b>'+(st[m].level||'–')+'</b></button>').join('');
+}
+function renderMusInfo(){
+  const st=bodyStats,el=$('#musinfo');if(!st)return;
+  if(!bodySel){
+    const lag=Object.keys(MUS).filter(m=>tagOf(st,m)==='Lagging'),pri=Object.keys(MUS).filter(m=>tagOf(st,m)==='Primary');
+    el.innerHTML='<div class="top2"><h3>Overview</h3><span class="mute">Tap a muscle</span></div>'+
+      '<p><b>Primary:</b> '+(pri.length?pri.map(m=>MUS[m]).join(', '):'<span class="mute">none yet</span>')+'</p>'+
+      '<p><b>Lagging:</b> '+(lag.length?lag.map(m=>MUS[m]).join(', '):'<span class="mute">none</span>')+'</p>';
+    return;
+  }
+  const o=st[bodySel],best=Object.entries(o.best).sort((a,b)=>b[1].kg-a[1].kg);
+  el.innerHTML='<div class="top2"><h3>'+MUS[bodySel]+'</h3><span class="big">LV '+(o.level||'–')+'</span></div>'+
+    '<p>'+lvBar(o.level)+' '+tagOf(st,bodySel)+'</p>'+
+    '<p><b>'+(Math.round(o.spw*10)/10)+'</b> sets a week <span class="mute">· growth range 10–20</span></p>'+
+    '<p><b>Strength:</b> '+(o.gain==null?'<span class="mute">needs 2+ sessions a week apart</span>':(o.gain>=0?'+':'')+Math.round(o.gain*100)+'% estimated max')+'</p>'+
+    (best.length?'<p><b>Heaviest:</b> '+best.slice(0,4).map(([id,b])=>esc(EXN[id]||id)+' '+(Math.round(b.w*100)/100)+' '+b.u+' × '+b.r).join(' · ')+'</p>':'');
+}
+$('#muslist').addEventListener('click',e=>{const b=e.target.closest('[data-mus]');if(!b)return;selectMus(b.dataset.mus,true)});
+function selectMus(id,spin){bodySel=bodySel===id&&!spin?null:id;renderMusList();renderMusInfo();if(B){B.highlight(bodySel);if(bodySel&&spin)B.spinTo(bodySel)}}
+
+async function buildBody(){
+  const T=await import(THREE_URL);
+  const wrap=$('#bodystage'),cv=$('#bodycv'),fx=$('#bodyfx');
+  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,100);cam.position.set(0,8.7,33);cam.lookAt(0,8.7,0);
+  scene.add(new T.AmbientLight(0xffffff,.75));const sun=new T.DirectionalLight(0xffffff,2.3);sun.position.set(4,12,10);scene.add(sun);
+  const rim=new T.DirectionalLight(0xffffff,.5);rim.position.set(-6,4,-8);scene.add(rim);
+  const body=new T.Group();scene.add(body);
+  const GEO=new T.SphereGeometry(1,26,16),BOX=new T.BoxGeometry(.22,.22,.22);
+  const col=()=>dark()?{skin:0x2a2a2a,zero:0x3c3c3c,lo:0x5a5a5a,hi:0xf2f2f2,line:0x000000,red:0xe4002b}:{skin:0xececec,zero:0xd2d2d2,lo:0xb4b4b4,hi:0x141414,line:0x000000,red:0xe4002b};
+  let C=col();
+  const skinMat=new T.MeshLambertMaterial({color:C.skin,flatShading:true}),lineMat=new T.MeshBasicMaterial({color:C.line,side:T.BackSide}),selLine=new T.MeshBasicMaterial({color:C.red,side:T.BackSide});
+  const mats={},meshes={},disp={},all=[];
+  Object.keys(MUS).forEach(m=>{mats[m]=new T.MeshLambertMaterial({color:C.zero,flatShading:true,emissive:0x000000});meshes[m]=[];disp[m]=0});
+  function part(id,p,s,r){
+    const m=new T.Mesh(GEO,id?mats[id]:skinMat);m.position.set(p[0],p[1],p[2]);m.scale.set(s[0],s[1],s[2]);if(r)m.rotation.set(r[0]||0,r[1]||0,r[2]||0);
+    const o=new T.Mesh(GEO,lineMat);o.scale.setScalar(1.09);m.add(o);
+    m.userData={id,base:m.scale.clone()};body.add(m);if(id){meshes[id].push(m);all.push(m)}return m;
+  }
+  /* skeleton-ish base */
+  part(null,[0,16.45,.1],[.95,1.15,1]);part(null,[0,15.15,0],[.5,.62,.5]);part(null,[0,12.2,0],[2.0,2.3,1.05]);part(null,[0,10.0,0],[1.5,1.9,.92]);part(null,[0,8.4,0],[1.55,1,.95]);
+  [1,-1].forEach(s=>{
+    part(null,[s*2.88,10.3,0],[.38,.38,.38]);part(null,[s*3.18,7.45,.1],[.3,.5,.22]);
+    part(null,[s*.88,3.8,.08],[.46,.46,.46]);part(null,[s*.9,2.2,.12],[.36,1.3,.36]);part(null,[s*.9,.35,.4],[.42,.3,.85]);
+    /* muscles */
+    part('chest',[s*.92,12.9,.78],[1.0,.7,.38],[0,0,s*-.12]);
+    [11.45,10.6,9.75].forEach(y=>part('abs',[s*.4,y,.88],[.4,.4,.22]));
+    part('lats',[s*1.45,11.3,-.25],[.62,1.55,.62],[0,0,s*.25]);
+    part('upback',[s*.75,14.3,-.22],[.78,.46,.46],[0,0,s*-.4]);
+    part('lowback',[s*.42,9.7,-.86],[.36,1.02,.32]);
+    part('glutes',[s*.8,8.05,-.62],[.86,.86,.62]);
+    part('fdelt',[s*2.12,13.45,.42],[.5,.72,.45]);part('sdelt',[s*2.5,13.55,0],[.45,.74,.56]);part('rdelt',[s*2.12,13.45,-.42],[.5,.72,.45]);
+    part('biceps',[s*2.66,11.7,.28],[.48,1.06,.46],[0,0,s*.1]);part('triceps',[s*2.72,11.8,-.26],[.52,1.16,.5],[0,0,s*.1]);
+    part('forearms',[s*3.02,9.0,.05],[.46,1.16,.46],[0,0,s*.08]);
+    part('quads',[s*.85,5.8,.22],[.8,1.95,.72],[0,0,s*.04]);part('hams',[s*.85,5.9,-.3],[.7,1.85,.6],[0,0,s*.04]);
+    part('calves',[s*.9,2.35,-.25],[.52,1.22,.56]);
+  });
+  part('upback',[0,13.05,-.86],[1.5,1.1,.42]);
+  const face={};Object.keys(MUS).forEach(m=>{const p=meshes[m].find(x=>x.position.x>=0)||meshes[m][0];face[m]=Math.atan2(p.position.x,p.position.z)});
+
+  /* level → look: grey → black (white in dark mode) → red at 9–10, and the muscle swells */
+  const cA=new T.Color(),cB=new T.Color();
+  function look(m,L){
+    C=col();const mat=mats[m];
+    if(L<=0)mat.color.setHex(C.zero);
+    else if(L<=8){cA.setHex(C.lo);cB.setHex(C.hi);mat.color.copy(cA.lerp(cB,(L-1)/7))}
+    else{cA.setHex(C.hi);cB.setHex(C.red);mat.color.copy(cA.lerp(cB,Math.min(1,L-8)))}
+    const k=.86+Math.max(0,L)*.026;meshes[m].forEach(x=>x.scale.copy(x.userData.base).multiplyScalar(k*(x.userData.pump||1)));
+  }
+  function setAll(lv){Object.keys(MUS).forEach(m=>{disp[m]=lv[m]||0;look(m,disp[m])})}
+
+  /* tweens + loop */
+  const tw=[],parts=[];let raf=0,on=false,last=0,vel=0,drag=null,idle=0,target=null,sel=null;
+  const tween=(dur,fn)=>new Promise(res=>tw.push({t0:performance.now(),dur,fn,res}));
+  const wait=ms=>tween(ms,()=>{});
+  function frame(t){
+    if(!on)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-(last||t))/1000);last=t;
+    for(let i=tw.length-1;i>=0;i--){const w=tw[i],p=Math.min(1,(t-w.t0)/w.dur);w.fn(p);if(p>=1){tw.splice(i,1);w.res()}}
+    if(target!=null){const d=((target-body.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;body.rotation.y+=d*Math.min(1,dt*7);if(Math.abs(d)<.003)target=null;vel=0}
+    else if(!drag){body.rotation.y+=vel;vel*=.93;if(Math.abs(vel)<.0005){vel=0;if(t-idle>2500&&!bodyBusy&&!sel)body.rotation.y+=dt*.35}}
+    const tt=t/1000;Object.keys(MUS).forEach(m=>{const mat=mats[m];
+      if(mat.userData.flash)return;
+      if(disp[m]>=10)mat.emissive.setRGB(.22+.12*Math.sin(tt*4),0,0);
+      else if(m===sel)mat.emissive.setRGB(.12+.08*Math.sin(tt*5),.12+.08*Math.sin(tt*5),.12+.08*Math.sin(tt*5));
+      else mat.emissive.setRGB(0,0,0)});
+    for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life-=dt;q.m.position.addScaledVector(q.v,dt);q.v.y-=9*dt;q.m.rotation.x+=dt*6;q.m.material.opacity=Math.max(0,q.life/q.max);if(q.life<=0){scene.remove(q.m);parts.splice(i,1)}}
+    R.render(scene,cam);
+  }
+  function start(){if(on)return;on=true;last=0;idle=performance.now();raf=requestAnimationFrame(frame)}
+  function stop(){on=false;cancelAnimationFrame(raf)}
+  function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cam.position.z=Math.max(30,13.5/(w/h))}
+  new ResizeObserver(resize).observe(wrap);
+
+  /* drag to spin (horizontal only), tap to pick a muscle */
+  const ray=new T.Raycaster(),v2=new T.Vector2();
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,lx:e.clientX,moved:false};target=null;idle=performance.now()});
+  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.lx;if(Math.abs(e.clientX-drag.x)>6)drag.moved=true;if(drag.moved){body.rotation.y+=dx*.011;vel=dx*.011}drag.lx=e.clientX});
+  addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;idle=performance.now();if(d.moved||e.target!==cv)return;
+    const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v2,cam);
+    const hit=ray.intersectObjects(all,false)[0];if(hit)selectMus(hit.object.userData.id,false);else if(bodySel)selectMus(bodySel,false)});
+  addEventListener('pointercancel',()=>{drag=null});
+
+  function highlight(m){sel=m;all.forEach(x=>{const o=x.children[0],on=x.userData.id===m;o.material=on?selLine:lineMat;o.scale.setScalar(on?1.16:1.09)})}
+  function spinTo(m){target=-face[m];return new Promise(r=>{const c=()=>target==null?r():setTimeout(c,40);c()})}
+  function center(m){const v=new T.Vector3();meshes[m].forEach(x=>{const p=new T.Vector3();x.getWorldPosition(p);v.add(p)});return v.divideScalar(meshes[m].length)}
+  function burst(m,red){
+    const c=meshes[m][0]?center(m):new T.Vector3();
+    meshes[m].forEach(x=>{const p=new T.Vector3();x.getWorldPosition(p);
+      for(let i=0;i<7;i++){const q=new T.Mesh(BOX,new T.MeshBasicMaterial({color:i%3===0||red?C.red:(dark()?0xf2f2f2:0x111111),transparent:true}));q.position.copy(p);
+        const a=Math.random()*Math.PI*2;q.userData={};parts.push({m:q,v:new T.Vector3(Math.cos(a)*3,2+Math.random()*4,Math.sin(a)*3+2),life:.8,max:.8});scene.add(q)}});
+    return c;
+  }
+  function label(m,text,up){
+    const p=center(m).project(cam),r=cv.getBoundingClientRect(),d=document.createElement('div');
+    d.className='lvpop'+(up?'':' down');d.textContent=text;d.style.left=((p.x+1)/2*r.width)+'px';d.style.top=((1-p.y)/2*r.height)+'px';fx.append(d);
+    d.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-90%) scale(1.15)',opacity:1,offset:.2},{transform:'translate(-50%,-140%) scale(1)',opacity:1,offset:.75},{transform:'translate(-50%,-190%) scale(.9)',opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>d.remove();
+  }
+  /* one muscle changes level: spin to it, pump, recolor, flash, burst */
+  async function change(c){
+    const up=c.to>c.from,m=c.id;
+    await spinTo(m);await wait(120);
+    const mat=mats[m];mat.userData.flash=1;
+    if(up){sfx('pop');label(m,'+'+(c.to-c.from)+' LV  ·  '+MUS[m].toUpperCase(),true)}else label(m,'−'+(c.from-c.to)+' LV',false);
+    await tween(up?820:600,p=>{
+      const L=c.from+(c.to-c.from)*Math.min(1,p*1.6);disp[m]=L;
+      const pump=up?1+.38*Math.sin(Math.min(1,p*1.25)*Math.PI)*(1-p*.4):1-.16*Math.sin(p*Math.PI);
+      meshes[m].forEach(x=>x.userData.pump=pump);look(m,L);
+      const f=up?Math.max(0,1-p*1.6):0;mat.emissive.setRGB(f*.9,f*.9,f*.9);
+      if(up&&p>.18&&!mat.userData.b){mat.userData.b=1;burst(m,c.to>=9);sfx('tick')}
+    });
+    meshes[m].forEach(x=>x.userData.pump=1);look(m,c.to);disp[m]=c.to;mat.userData.flash=0;mat.userData.b=0;mat.emissive.setRGB(0,0,0);
+    await wait(260);
+  }
+  /* first visit: every muscle grows from 0, bottom to top, while the body spins once */
+  async function buildUp(lv){
+    setAll({});target=null;
+    const order=['calves','hams','quads','glutes','lowback','abs','lats','forearms','chest','upback','biceps','triceps','rdelt','sdelt','fdelt'];
+    const spin=tween(order.length*170+900,p=>{body.rotation.y=p*Math.PI*2});
+    for(const m of order){if(!(lv[m]>0))continue;const mat=mats[m];
+      tween(520,p=>{const L=lv[m]*Math.min(1,p*1.4);disp[m]=L;meshes[m].forEach(x=>x.userData.pump=1+.3*Math.sin(p*Math.PI));look(m,L);const f=Math.max(0,1-p*2);mat.emissive.setRGB(f*.7,f*.7,f*.7)}).then(()=>{meshes[m].forEach(x=>x.userData.pump=1);look(m,lv[m]);mat.emissive.setRGB(0,0,0)});
+      if(lv[m]>=9)burst(m,true);sfx('pop');await wait(170)}
+    await spin;body.rotation.y=0;setAll(lv);sfx('tick');toast('Body scanned · '+Object.keys(MUS).filter(m=>lv[m]>0).length+' muscles levelled');
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{C=col();skinMat.color.setHex(C.skin);Object.keys(MUS).forEach(m=>look(m,disp[m]))});
+  return{start,stop,resize,setAll,change,buildUp,highlight,spinTo};
+}
+
 /* ---------- routing ---------- */
-const VIEWS=['goals','graph','heatmap','timetable','gym'];
+const VIEWS=['goals','graph','heatmap','timetable','gym','body'];
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'goals';
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#toptitle').textContent=v[0].toUpperCase()+v.slice(1);
   closeNav();render();
+  if(v==='body')openBody();else closeBody();
 }
 function render(){
   if(busy){pend=true;return}
