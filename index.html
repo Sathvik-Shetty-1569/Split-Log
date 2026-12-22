@@ -263,8 +263,11 @@ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parseKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const minOf=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
-const nowMin=()=>minOf(Date.now());
-const todayKey=()=>key(new Date());
+/* A goal day runs 7:00 am to 7:00 am. Before 7:00 am it is still yesterday's day, and minutes keep counting past 1440 (12:30 am = 1470). */
+const DAY_START=7*60;
+const nowMin=()=>{const m=minOf(Date.now());return m<DAY_START?m+1440:m};
+const todayKey=()=>{const d=new Date();return key(minOf(d)<DAY_START?addDays(d,-1):d)};
+const minOnDay=(t,k)=>minOf(t)+(key(new Date(t))>k?1440:0);
 const tm=m=>{m=((m%1440)+1440)%1440;let h=Math.floor(m/60);const ap=h<12?'am':'pm';h=h%12||12;return h+':'+pad(m%60)+' '+ap};
 const hm=s=>{const[a,b]=s.split(':').map(Number);return a*60+b};
 const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -289,8 +292,8 @@ const WAKE={id:'wake',name:'Wake up at 7',auto:'wake'};
 const SLEEP={id:'sleep',name:'Sleep by 11',auto:'sleep'};
 const water=(n)=>({id:'water'+n,name:'Drink 1 litre of water',water:true});
 const SHIFT={
-  solo:{label:'Gym at 1:00 (alone)',goals:()=>[fr('gym','Gym','13:00','14:15'),fr('post','Post-workout: rinse + shake','14:15','14:45'),blk('rest','Rest (after lunch 2:45–3:30)','15:30','15:50'),fr('ai2','AI prep — block 2','15:50','18:15')]},
-  partner:{label:'Gym at 4:00 (with partner)',goals:()=>[blk('rest','Rest (after lunch 12:45–1:30)','13:30','13:50'),fr('ai2','AI prep — block 2','13:50','15:45'),fr('gym','Gym with partner','16:00','17:30'),fr('post','Post-workout: rinse + shake','17:30','18:00')]}
+  solo:{label:'Gym at 1:00 (alone)',goals:()=>[fr('gym','Gym','13:00','14:15'),fr('post','Post-workout: rinse + shake','14:15','14:45'),fr('rest','Rest (after lunch 2:45–3:30)','15:30','15:50'),fr('ai2','AI prep — block 2','15:50','18:15')]},
+  partner:{label:'Gym at 4:00 (with partner)',goals:()=>[fr('rest','Rest (after lunch 12:45–1:30)','13:30','13:50'),fr('ai2','AI prep — block 2','13:50','15:45'),fr('gym','Gym with partner','16:00','17:30'),fr('post','Post-workout: rinse + shake','17:30','18:00')]}
 };
 /* Each section's goals, in order. Strict sequence: a goal can't be ticked while any earlier goal in its section is still waiting. Tick it or cross it to move on. Water is outside the sequence: tick it any time once its section starts. */
 function sections(k){
@@ -300,7 +303,7 @@ function sections(k){
   ]:[
     {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:55'),goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA','7:25','9:30'),fr('bath','Bath','9:30','9:45'),fr('breakfast','Breakfast + reading','9:45','10:15'),fr('ai1','AI prep — block 1','10:15','12:45'),water(1)]},
     {id:'afternoon',label:'Afternoon',from:hm('12:45'),to:hm('18:30'),goals:SHIFT[D.gym||'solo'].goals().concat([water(2)])},
-    {id:'evening',label:'Evening',from:hm('18:30'),to:SLEEP_FROM-1,goals:[fr('comm','Communication','18:30','19:15'),fr('recall','Recall + plan','19:15','19:45'),fr('groom','Face care + hair care','22:15','22:30'),water(3),SLEEP]}
+    {id:'evening',label:'Evening',from:hm('18:30'),to:WAKE_FROM+1440,goals:[fr('comm','Communication','18:30','19:15'),fr('recall','Recall + plan','19:15','19:45'),fr('groom','Face care + hair care','22:15','22:30'),water(3),SLEEP]}
   ];
   secs.forEach(sec=>{const prev=[];sec.goals=sec.goals.map(g=>{const c=Object.assign({},g,{from:sec.from});if(!g.auto&&!g.water){c.seq=prev.slice();prev.push(c)}return c})});
   return secs;
@@ -322,7 +325,8 @@ function save(k){
 }
 function flush(){Object.keys(dirty).forEach(save)}
 function recordOpen(){
-  const now=Date.now(),k=todayKey(),D=day(k),last=D.opens[D.opens.length-1];
+  /* opens are stored under the real calendar date: the sleep check reads them that way */
+  const now=Date.now(),k=key(new Date()),D=day(k),last=D.opens[D.opens.length-1];
   if(!last||now-last>60000){D.opens.push(now);if(D.opens.length>80)D.opens=D.opens.slice(-80);save(k)}
 }
 async function initStore(){
@@ -367,8 +371,8 @@ function stat(k,g){
   const s=(g.water||g.free)?(nm>=g.from?'open':'locked'):nm<g.win[0]?'locked':nm>g.win[1]?'missed':'open';
   return s==='open'&&blocker(k,g)?'seq':s;
 }
-const resolved=(k,g)=>{const s=stat(k,g);return s==='done'||s==='crossed'||(g.auto==='sleep'&&s==='wait')};
-function firstKey(){const ks=Object.keys(days).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();return ks[0]||todayKey()}
+const resolved=(k,g)=>{const s=stat(k,g);return s==='done'||s==='crossed'||g.auto==='sleep'};
+function firstKey(){const ks=Object.keys(days).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();const T=todayKey();return ks[0]&&ks[0]<T?ks[0]:T}
 function score(k){
   if(k>todayKey()||k<firstKey())return null;
   const gs=allGoals(k),D=peek(k)||{};
@@ -413,7 +417,8 @@ function renderHome(){
   $('#h-day').textContent=longDate(k);
   $('#h-sub').textContent=dw===0?'Sunday: morning goals only.':'Monday–Saturday goals.';
   const secs=sections(k),live=currentSection(k);
-  const cur=secs.find(s=>s.id===viewSec)||live;
+  /* nothing live: go back to the first section that still has a goal you can tick */
+  const cur=secs.find(s=>s.id===viewSec)||live||secs.find(s=>s.goals.some(g=>stat(k,g)==='open'));
   const strip=$('#strip');strip.style.setProperty('--n',secs.length);
   strip.innerHTML=secs.map(s=>{
     const d=s.goals.filter(g=>stat(k,g)==='done').length;
@@ -423,22 +428,11 @@ function renderHome(){
     return '<button type="button" data-sec="'+s.id+'" class="'+cls+'" aria-pressed="'+!!(cur&&cur.id===s.id)+'">'+s.label+'<small>'+d+'/'+s.goals.length+' · '+state+'</small></button>';
   }).join('');
   let h='';
-  const night=nm>=SLEEP_FROM||nm<WAKE_FROM;
-  if(night){
-    const yk=nm<WAKE_FROM?key(addDays(parseKey(k),-1)):k;
-    strip.innerHTML='';strip.hidden=true;
-    h='<div class="card"><header><h2>See you at 7:00</h2><span>Sleep hours</span></header>'+
-      '<div class="note warn">Sleep goal crossed: the app was opened at '+tm(nm)+', inside 11:00 pm – 7:00 am.</div>'+
-      '<div class="note">'+longDate(yk)+' is closed. Your morning goals open at 7:00 am.</div></div>';
-    $('#card').innerHTML=h;renderScore(yk);return;
-  }
-  strip.hidden=false;
   if(!cur){
     const sc=score(k);
-    h='<div class="card"><header><h2>Day done</h2><span>'+(sc?sc.done+'/'+sc.total:'')+'</span></header><div class="note">'+(dw===0?'Rest of Sunday is yours.':'Sleep is checked tomorrow morning. Lights out by 11:00.')+' Tap a section above to look back at it.</div></div>';
+    h='<div class="card"><header><h2>Day done</h2><span>'+(sc?sc.done+'/'+sc.total:'')+'</span></header><div class="note">'+(dw===0?'Rest of Sunday is yours.':nm>=SLEEP_FROM?'All goals are closed for today.':'Sleep is checked tomorrow morning. Lights out by 11:00.')+' Tap a section above to look back at it.</div></div>';
   }else{
     h='<div class="card"><header><h2>'+cur.label+'</h2><span>'+tm(cur.from)+' – '+tm(cur.to)+(live&&cur.id!==live.id?' · <button class="btn hbtn" data-sec="'+live.id+'">Back to now</button>':'')+'</span></header>';
-    if(nm<WAKE_FROM&&cur.id==='morning')h+='<div class="note warn">Sleep hours. Opening the app before 7:00 counts as phone use at night.</div>';
     if(cur.id==='afternoon'&&!D.gym){
       h+='<div class="ask"><b class="blk">Is your gym partner coming today?</b><div class="row"><button class="btn fill" data-gymset="partner">Yes, gym at 4:00<small>AI block 2 first, 1:50–3:45</small></button><button class="btn" data-gymset="solo">No, gym at 1:00<small>Gym first, AI block 2 3:50–6:15</small></button></div></div>';
     }else{
@@ -452,8 +446,17 @@ function renderHome(){
     }
     h+='</div>';
   }
+  if(nm>=SLEEP_FROM)h+=nextCard(k,nm);
   $('#card').innerHTML=h;
   renderScore(k);
+}
+/* 11:00 pm to 7:00 am: the next goal (wake up) and tomorrow's timetable, under tonight's goals */
+function nextCard(k,nm){
+  const nk=key(addDays(parseKey(k),1)),sun=parseKey(nk).getDay()===0,left=1440+WAKE_FROM-nm,H=Math.floor(left/60),M=left%60;
+  return '<div class="card" style="margin-top:18px"><header><h2>Next: wake up</h2><span>7:00 am · in '+(H?H+' h ':'')+M+' min</span></header>'+
+    '<div class="note" style="border-top:0">'+longDate(nk)+'. Open the app between 7:00 and 7:10 am to tick it.</div>'+
+    '<table style="border:0;border-top:3px solid var(--ink)"><tbody>'+(sun?TT.sun:MORN).map(r=>'<tr><td>'+esc(r[0])+'</td><td><b>'+esc(r[1])+'</b><small>'+esc(r[2])+'</small></td></tr>').join('')+'</tbody></table>'+
+    '<div class="note" style="border-top:0"><a href="#timetable" style="color:inherit;font-weight:700">Full timetable</a></div></div>';
 }
 function renderScore(k){
   const sc=score(k);
@@ -691,7 +694,7 @@ $('#card').addEventListener('keydown',e=>{
 });
 
 /* ---------- graph ---------- */
-let gMode='week',gAnchor=new Date(),gPts=[],gIdx=-1,editing=false;
+let gMode='week',gAnchor=parseKey(todayKey()),gPts=[],gIdx=-1,editing=false;
 function series(){
   const a=gAnchor;
   if(gMode==='day'){
@@ -699,12 +702,13 @@ function series(){
     const ev=[];
     gs.forEach(g=>{
       if(g.auto==='wake'){const o=(D.opens||[]).find(x=>{const m=minOf(x);return m>=WAKE_FROM&&m<=WAKE_TO});if(o)ev.push({m:minOf(o),n:g.name})}
-      else if(D.ticks&&D.ticks[g.id])ev.push({m:minOf(D.ticks[g.id]),n:g.name});
+      else if(D.ticks&&D.ticks[g.id])ev.push({m:minOnDay(D.ticks[g.id],k),n:g.name});
     });
     ev.sort((x,y)=>x.m-y.m);
+    const late=ev.some(e=>e.m>1440),E=late?1440+WAKE_FROM:1440; /* stretch the axis to 7 am when something was ticked after midnight */
     const pts=[{f:0,v:0,lab:'5:00 am',n:'Start of day',k}];let c=0;
-    ev.forEach(e=>{c++;pts.push({f:(e.m-300)/(1440-300),v:Math.round(c/gs.length*100),lab:tm(e.m),n:e.n,k,c})});
-    return{label:longDate(k),pts,ticks:[300,720,1080,1440].map(m=>({f:(m-300)/1140,l:tm(m).replace(':00','')})),day:true,total:gs.length};
+    ev.forEach(e=>{c++;pts.push({f:(e.m-300)/(E-300),v:Math.round(c/gs.length*100),lab:tm(e.m),n:e.n,k,c})});
+    return{label:longDate(k),pts,ticks:(late?[300,720,1080,1440,E]:[300,720,1080,1440]).map(m=>({f:(m-300)/(E-300),l:tm(m).replace(':00','')})),day:true,total:gs.length};
   }
   if(gMode==='week'){
     const mon=addDays(a,-((a.getDay()+6)%7));
@@ -776,7 +780,7 @@ function renderGraph(){drawChart();readout()}
 new ResizeObserver(()=>{if(!$('#v-graph').hidden)drawChart()}).observe($('#chart'));
 
 /* ---------- heatmap ---------- */
-let hMode='month',hAnchor=new Date();
+let hMode='month',hAnchor=parseKey(todayKey());
 const shade=v=>v==null?null:v>=100?100:v>=75?75:v>=50?50:v>=25?28:10;
 function cell(k,small){
   const s=score(k),sh=s?shade(s.score):null,isT=k===todayKey(),d=parseKey(k).getDate();
@@ -828,7 +832,7 @@ const SPLIT=[
 ];
 let gymEmbed=null;
 function renderGym(){
-  const td=new Date().getDay();
+  const td=parseKey(todayKey()).getDay();
   $('#split').innerHTML=SPLIT.map(([d,n,ex])=>'<article class="'+(d===td?'today':'')+'"><header><b>'+DOW[d].slice(0,3)+' · '+n+'</b><span>'+(ex.length?ex.reduce((t,e)=>t+e[1],0)+' sets':'')+'</span></header><ul>'+(ex.length?ex.map(e=>'<li><span>'+e[0]+'</span><span>'+e[1]+'</span></li>').join(''):'<li><span>Full rest</span><span></span></li>')+'</ul></article>').join('');
 }
 async function openLog(){
