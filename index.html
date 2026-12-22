@@ -289,6 +289,8 @@ const blk=(id,name,from,to)=>({id,name,time:rng(hm(from),hm(to)),win:[hm(to),hm(
 /* fr = an untimed goal: tickable any time today once its section starts. Shows the planned block time for reference only. */
 const fr=(id,name,from,to)=>Object.assign(blk(id,name,from,to),{free:true});
 const WAKE={id:'wake',name:'Wake up at 7',auto:'wake'};
+/* Sundays from this date have the sleep goal too; earlier Sundays keep their old score */
+const SUN_SLEEP='2026-12-23';
 const SLEEP={id:'sleep',name:'Sleep by 11',auto:'sleep'};
 const water=(n)=>({id:'water'+n,name:'Drink 1 litre of water',water:true});
 const SHIFT={
@@ -299,7 +301,7 @@ const SHIFT={
 function sections(k){
   const D=peek(k)||{},dw=parseKey(k).getDay();
   const secs=dw===0?[
-    {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:25'),goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA revision','7:25','8:30'),fr('bath','Bath + breakfast','8:30','9:15'),blk('review','Week review or revision','9:15','12:15')]}
+    {id:'morning',label:'Sunday',from:WAKE_FROM,to:SLEEP_FROM,goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA revision','7:25','8:30'),fr('bath','Bath + breakfast','8:30','9:15'),fr('review','Week review or revision','9:15','12:15')].concat(k>=SUN_SLEEP?[SLEEP]:[])}
   ]:[
     {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:55'),goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA','7:25','9:30'),fr('bath','Bath','9:30','9:45'),fr('breakfast','Breakfast + reading','9:45','10:15'),fr('ai1','AI prep — block 1','10:15','12:45'),water(1)]},
     {id:'afternoon',label:'Afternoon',from:hm('12:45'),to:hm('18:30'),goals:SHIFT[D.gym||'solo'].goals().concat([water(2)])},
@@ -380,7 +382,7 @@ function stat(k,g){
   const s=(g.water||g.free)?(nm>=g.from?'open':'locked'):nm<g.win[0]?'locked':nm>g.win[1]?'missed':'open';
   return s==='open'&&blocker(k,g)?'seq':s;
 }
-const resolved=(k,g)=>{const s=stat(k,g);return s==='done'||s==='crossed'||g.auto==='sleep'};
+const resolved=(k,g)=>{const s=stat(k,g);return s==='done'||s==='crossed'||g.auto==='sleep'||(g.auto==='wake'&&s==='missed')};
 function firstKey(){const ks=Object.keys(days).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();const T=todayKey();return ks[0]&&ks[0]<T?ks[0]:T}
 function score(k){
   if(k>todayKey()||k<firstKey())return null;
@@ -424,7 +426,7 @@ function renderHome(){
   const k=todayKey(),D=day(k),dw=parseKey(k).getDay(),nm=nowMin();
   if(viewDay!==k){viewDay=k;viewSec=null}
   $('#h-day').textContent=longDate(k);
-  $('#h-sub').textContent=dw===0?'Sunday: morning goals only.':'Monday–Saturday goals.';
+  $('#h-sub').textContent=dw===0?'Sunday goals. Any time today, in order.':'Monday–Saturday goals.';
   const secs=sections(k),live=currentSection(k);
   /* nothing live: go back to the first section that still has a goal you can tick */
   const cur=secs.find(s=>s.id===viewSec)||live||secs.find(s=>s.goals.some(g=>stat(k,g)==='open'));
@@ -439,7 +441,7 @@ function renderHome(){
   let h='';
   if(!cur){
     const sc=score(k);
-    h='<div class="card"><header><h2>Day done</h2><span>'+(sc?sc.done+'/'+sc.total:'')+'</span></header><div class="note">'+(dw===0?'Rest of Sunday is yours.':nm>=SLEEP_FROM?'All goals are closed for today.':'Sleep is checked tomorrow morning. Lights out by 11:00.')+' Tap a section above to look back at it.</div></div>';
+    h='<div class="card"><header><h2>Day done</h2><span>'+(sc?sc.done+'/'+sc.total:'')+'</span></header><div class="note">'+(dw===0?'Rest of Sunday is yours. Lights out by 11:00.':nm>=SLEEP_FROM?'All goals are closed for today.':'Sleep is checked tomorrow morning. Lights out by 11:00.')+' Tap a section above to look back at it.</div></div>';
   }else{
     h='<div class="card"><header><h2>'+cur.label+'</h2><span>'+tm(cur.from)+' – '+tm(cur.to)+(live&&cur.id!==live.id?' · <button class="btn hbtn" data-sec="'+live.id+'">Back to now</button>':'')+'</span></header>';
     if(cur.id==='afternoon'&&!D.gym){
