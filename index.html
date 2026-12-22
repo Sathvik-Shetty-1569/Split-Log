@@ -324,7 +324,16 @@ function save(k){
   chain[k]=(chain[k]||Promise.resolve()).then(()=>col.doc('d'+k).set(doc)).then(()=>{if(JSON.stringify(days[k])===JSON.stringify(doc))delete dirty[k]}).catch(()=>toast('Could not save to your account. Kept on this device.'));
 }
 function flush(){Object.keys(dirty).forEach(save)}
+/* Wake-up depends only on this: was the app on screen between 7:00 and 7:10 am? Saved once per day, so nothing opened earlier or later can change it. */
+const inWake=t=>{const m=minOf(t);return m>=WAKE_FROM&&m<=WAKE_TO};
+const wakeAt=D=>D.wakeAt||(D.opens||[]).find(inWake)||null;
+function markWake(){
+  const now=Date.now();if(!inWake(now))return;
+  const k=key(new Date(now)),D=day(k);if(D.wakeAt)return;
+  D.wakeAt=wakeAt(D)||now;save(k);
+}
 function recordOpen(){
+  markWake();
   /* opens are stored under the real calendar date: the sleep check reads them that way */
   const now=Date.now(),k=key(new Date()),D=day(k),last=D.opens[D.opens.length-1];
   if(!last||now-last>60000){D.opens.push(now);if(D.opens.length>80)D.opens=D.opens.slice(-80);save(k)}
@@ -340,7 +349,7 @@ async function initStore(){
     snap.docs.forEach(d=>{const x=JSON.parse(JSON.stringify(d.data()||{}));if(!x.key)return;
       if(!dirty[x.key]){days[x.key]=x;return}
       if(first){const L=day(x.key);L.opens=[...new Set([...(x.opens||[]),...L.opens])].sort((p,q)=>p-q).slice(-80);L.ticks=Object.assign({},x.ticks||{},L.ticks);L.cross=Object.assign({},x.cross||{},L.cross);
-        if(!L.gym&&x.gym)L.gym=x.gym;if(L.screen==null&&x.screen!=null)L.screen=x.screen;if(!L.remark&&x.remark)L.remark=x.remark;L.nightUse=L.nightUse||!!x.nightUse}});
+        if(!L.wakeAt&&x.wakeAt)L.wakeAt=x.wakeAt;if(!L.gym&&x.gym)L.gym=x.gym;if(L.screen==null&&x.screen!=null)L.screen=x.screen;if(!L.remark&&x.remark)L.remark=x.remark;L.nightUse=L.nightUse||!!x.nightUse}});
     cache();
     if(!snap.metadata.fromCache&&!ready){ready=true;clearTimeout(timer);$('#syncnote').textContent='Saved to your account.';flush()}
     render();
@@ -356,7 +365,7 @@ function stat(k,g){
   if(k>T)return'future';
   const opens=D.opens||[];
   if(g.auto==='wake'){
-    if(opens.some(t=>{const m=minOf(t);return m>=WAKE_FROM&&m<=WAKE_TO}))return'done';
+    if(wakeAt(D))return'done';
     return isT&&nm<=WAKE_TO?'wait':'missed';
   }
   if(g.auto==='sleep'){
@@ -385,7 +394,7 @@ function score(k){
 /* ---------- home: one card at a time ---------- */
 function detail(k,g,s){
   const D=peek(k)||{ticks:{}};
-  if(g.auto==='wake'){const o=(D.opens||[]).find(x=>{const m=minOf(x);return m>=WAKE_FROM&&m<=WAKE_TO});
+  if(g.auto==='wake'){const o=wakeAt(D);
     return s==='done'?'Opened at '+tm(minOf(o)):s==='wait'?'Ticks itself when you open this app between 7:00 and 7:10 am':'App not opened between 7:00 and 7:10 am'}
   if(g.auto==='sleep')return s==='done'?'App not opened from 11:00 pm to 7:00 am':s==='missed'?'App opened during sleep hours':'Lights out at 11:00 pm. Opening the app before 7:00 am crosses this';
   const parts=[];
@@ -701,7 +710,7 @@ function series(){
     const k=key(a),D=peek(k)||{ticks:{},opens:[]},gs=allGoals(k);
     const ev=[];
     gs.forEach(g=>{
-      if(g.auto==='wake'){const o=(D.opens||[]).find(x=>{const m=minOf(x);return m>=WAKE_FROM&&m<=WAKE_TO});if(o)ev.push({m:minOf(o),n:g.name})}
+      if(g.auto==='wake'){const o=wakeAt(D);if(o)ev.push({m:minOf(o),n:g.name})}
       else if(D.ticks&&D.ticks[g.id])ev.push({m:minOnDay(D.ticks[g.id],k),n:g.name});
     });
     ev.sort((x,y)=>x.m-y.m);
@@ -823,7 +832,7 @@ $('#t-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(
 /* ---------- gym: split overview, and Split Log running live inside the app ---------- */
 const SPLIT=[
   [1,'Upper',[['Flat chest press',3],['Lat pulldown',3],['Seated row (neutral)',3],['Lateral raise',3],['Incline dumbbell curl',2],['Overhead triceps ext.',2],['Leg raise',3]]],
-  [2,'Lower',[['Hack squat',3],['Split squat',3],['Leg extension',3],['Hamstring curl',4],['Standing calf raise',3],['Leg press calf raise',3]]],
+  [2,'Lower',[['Hack squat',3],['Hamstring curl',4],['Split squat',3],['Leg extension',3],['Standing calf raise',3],['Leg press calf raise',3]]],
   [3,'Arms + Shoulders + Abs',[['Lateral raise',3],['Reverse pec deck',3],['Hammer curl',2],['Forearm curl',3],['Abs machine',4],['Leg raise',3]]],
   [4,'Push',[['Incline press',3],['Shoulder press',3],['Pec deck fly',3],['Lateral raise',4],['Dips',2],['Overhead triceps ext.',3]]],
   [5,'Pull',[['Pull-up',3],['Seated row (overhand)',3],['Reverse pec deck',4],['Cable curl',2],['Reverse wrist curl',3],['Dead hang',2]]],
@@ -1109,7 +1118,7 @@ $('#menu').addEventListener('click',()=>{const o=!$('#nav').classList.contains('
 $('#shade').addEventListener('click',closeNav);
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){recordOpen();render()}});
-setInterval(()=>{if(document.visibilityState==='visible'&&!editing&&!sheetFor)render()},30000);
+setInterval(()=>{if(document.visibilityState==='visible')markWake();if(document.visibilityState==='visible'&&!editing&&!sheetFor)render()},30000);
 
 recordOpen();
 route();
