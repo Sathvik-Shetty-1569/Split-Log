@@ -225,6 +225,11 @@ tr.gymrow td{background:var(--soft)}
 #bodystage{position:relative;height:min(62vh,560px);min-height:380px;border:3px solid var(--ink);background:radial-gradient(circle at 50% 40%,var(--soft),var(--bg) 70%);overflow:hidden}
 #bodycv{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 #bodyfx{position:absolute;inset:0;pointer-events:none}
+#musinfo{scroll-margin-top:80px;scroll-margin-bottom:max(16px,env(safe-area-inset-bottom))}
+.lvt{border-width:2px}.lvt td{padding:7px 10px;white-space:nowrap}.lvt td:first-child{width:auto}.lvt td:not(:first-child){text-align:right;font-weight:800}
+.exl{list-style:none;margin:4px 0 0;padding:0;border-top:2px solid var(--ink)}
+.exl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--soft)}
+.exl small{display:block;color:var(--mute);font-size:13px}.exl span{font-weight:900;font-stretch:112%;white-space:nowrap}
 .lvpop{position:absolute;white-space:nowrap;background:var(--red);color:#fff;font-weight:900;font-stretch:115%;font-size:18px;padding:4px 10px;box-shadow:4px 4px 0 var(--ink)}
 .lvpop.down{background:var(--mute)}
 .bodykey{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);background:var(--bg);padding:4px 8px;border:2px solid var(--ink)}
@@ -889,33 +894,48 @@ const LBK=0.45359237,DAY=864e5;
 function gymSessions(){try{const a=JSON.parse(localStorage.getItem('splitlog.sessions')||'[]');return Array.isArray(a)?a.filter(s=>s&&s.ts&&s.sets):[]}catch(e){return[]}}
 /* Level 1–10 = 60% weekly sets + 40% strength gain.
    Sets: 20 hard sets a week or more scores full (10–20 is the usual growth range).
-   Strength: best estimated max (Epley: weight × (1 + reps/30)) in your latest 2 sessions vs your first 2; +20% or more scores full, no change scores about a third. */
+   Strength: best estimated max (Epley: weight × (1 + reps/30)) in your latest 2 sessions vs your first 2; +20% or more scores full, no change scores about a third.
+   Every exercise is compared only with its own start, so a machine that takes more weight gives no bonus. One exercise can count for at most +20% (GMAX), so a big jump on a light lift can't carry the muscle. */
+const GMAX=.2,GMIN=-.11;
+/* Target reps of each exercise, copied from the Split Log plan (seconds for timed holds). Change them in both files. */
+const REPS={bench:[8,12],pulldown:[8,12],row:[8,12],lateral:[12,15],preacher:[10,12],ohtri:[10,12],kneeraise:[10,15],hack:[8,12],hamcurl:[10,15],split:[8,12],legext:[10,15],calfstand:[10,15],calfpress:[12,20],reardelt:[12,15],hammer:[10,12],forearm:[12,15],coremachine:[10,15],sideplank:[20,40],incline:[8,12],shpress:[8,10],pecdeck:[12,15],dips:[8,12],ohtriB:[10,12],pullup:[6,10],rowB:[8,12],cablecurl:[12,15],revwrist:[12,15],deadhang:[20,40],legpress:[8,12],rdl:[8,12],backext:[10,12],wallsit:[30,45]};
+/* Too heavy = fewer than about 60% of the exercise's lowest target rep, never under 5 (8-12 -> under 5, 12-15 -> under 7).
+   Such a set is half a set for growth and is not used for strength. Reps above 20 add nothing: the formula is not reliable there. */
+const minReps=id=>Math.max(5,Math.round((REPS[id]?REPS[id][0]:8)*.6));
+const MAXR=20;
+const setText=(id,x,r)=>{const n=v=>Math.round(v*100)/100,u=x.u||'kg';
+  if(TIMED[id])return r+' s';
+  if(!x.w)return'bodyweight × '+r;
+  return(TWOSIDE[id]?n(x.w*2)+' '+u+' full ('+n(x.w)+' each side)':(BODYPART[id]?'+':'')+n(x.w)+' '+u)+' × '+r};
 function muscleStats(){
   const ss=gymSessions().sort((a,b)=>a.ts-b.ts),now=Date.now(),out={};
-  Object.keys(MUS).forEach(m=>out[m]={sets:0,spw:0,gain:null,gw:0,best:{},level:0});
+  Object.keys(MUS).forEach(m=>out[m]={sets:0,spw:0,gain:null,gw:0,ex:[],low:0,level:0});
   if(!ss.length)return{out,ss};
   const first=ss[0].ts,win=Math.max(7,Math.min(28,(now-first)/DAY)),from=now-win*DAY,weeks=win/7;
   const perEx={};
   ss.forEach(s=>Object.keys(s.sets).forEach(id=>{
     const map=EXM[id];if(!map)return;
     const arr=(s.sets[id]||[]).filter(x=>(x.r||0)>0||(x.l||0)>0);if(!arr.length)return;
-    if(s.ts>=from)Object.keys(map).forEach(m=>out[m].sets+=arr.length*map[m]);
-    let e=0;
-    arr.forEach(x=>{const r=x.l!=null?Math.min(x.r||0,x.l||0):(x.r||0),kg=(x.w||0)*(x.u==='lb'?LBK:1)*(TWOSIDE[id]?2:1),load=kg+(BODYPART[id]||0);e=Math.max(e,TIMED[id]||!load?r:load*(1+r/30));
-      Object.keys(map).forEach(m=>{if(map[m]<1)return;const b=out[m].best[id];if(x.w&&(!b||kg>b.kg))out[m].best[id]={kg,w:x.w,u:x.u||'kg',r:x.r}})});
-    (perEx[id]=perEx[id]||[]).push({ts:s.ts,e});
+    if(s.ts>=from){const low=TIMED[id]?0:arr.filter(x=>(x.l!=null?Math.min(x.r||0,x.l||0):(x.r||0))<minReps(id)).length;Object.keys(map).forEach(m=>{out[m].sets+=map[m]*(arr.length-low/2);out[m].low+=low})}
+    let e=0,txt='';
+    arr.forEach(x=>{const r=x.l!=null?Math.min(x.r||0,x.l||0):(x.r||0),kg=(x.w||0)*(x.u==='lb'?LBK:1)*(TWOSIDE[id]?2:1),load=kg+(BODYPART[id]||0);v=TIMED[id]||!load?r:r<minReps(id)?0:load*(1+Math.min(r,MAXR)/30);if(v>e){e=v;txt=setText(id,x,r)}});
+    if(e>0)(perEx[id]=perEx[id]||[]).push({ts:s.ts,e,txt});
   }));
   Object.keys(perEx).forEach(id=>{
-    const h=perEx[id];if(h.length<2||h[h.length-1].ts-h[0].ts<7*DAY)return;
-    const a=h.slice(0,2),b=h.slice(-2),avg=x=>x.reduce((t,y)=>t+y.e,0)/x.length,base=avg(a);if(!base)return;
-    const g=(avg(b)-base)/base;
-    Object.entries(EXM[id]).forEach(([m,w])=>{const o=out[m];o.gain=((o.gain||0)*o.gw+g*w)/(o.gw+w);o.gw+=w});
+    const h=perEx[id],last=h[h.length-1];let g=null;
+    if(h.length>1&&last.ts-h[0].ts>=7*DAY){
+      const avg=x=>x.reduce((t,y)=>t+y.e,0)/x.length,base=avg(h.slice(0,2));if(base)g=(avg(h.slice(-2))-base)/base;
+    }
+    Object.entries(EXM[id]).forEach(([m,w])=>{const o=out[m];o.ex.push({id,w,g,first:h[0].txt,now:last.txt});
+      if(g!=null){const c=Math.max(GMIN,Math.min(GMAX,g));o.gain=((o.gain||0)*o.gw+c*w)/(o.gw+w);o.gw+=w}});
   });
   Object.values(out).forEach(o=>{
     o.spw=o.sets/weeks;
     if(!o.sets&&o.gain==null){o.level=0;return}
     const V=Math.min(1,o.spw/20),S=o.gain==null?null:Math.max(0,Math.min(1,.35+o.gain*3.25));
-    o.level=Math.max(1,Math.min(10,Math.round(1+9*(S==null?V:.6*V+.4*S))));
+    o.setScore=1+9*V;o.strScore=S==null?null:1+9*S;
+    o.levelRaw=S==null?o.setScore:.6*o.setScore+.4*o.strScore;
+    o.level=Math.max(1,Math.min(10,Math.round(o.levelRaw)));
   });
   return{out,ss,weeks};
 }
@@ -967,14 +987,18 @@ function renderMusInfo(){
       '<p><b>Lagging:</b> '+(lag.length?lag.map(m=>MUS[m]).join(', '):'<span class="mute">none</span>')+'</p>';
     return;
   }
-  const o=st[bodySel],best=Object.entries(o.best).sort((a,b)=>b[1].kg-a[1].kg);
+  const o=st[bodySel],exs=o.ex.slice().sort((a,b)=>b.w-a.w||(b.g??-9)-(a.g??-9)),pc=g=>(g>=0?'+':'−')+Math.abs(Math.round(g*100))+'%';
   el.innerHTML='<div class="top2"><h3>'+MUS[bodySel]+'</h3><span class="big">LV '+(o.level||'–')+'</span></div>'+
     '<p>'+lvBar(o.level)+' '+tagOf(st,bodySel)+'</p>'+
-    '<p><b>'+(Math.round(o.spw*10)/10)+'</b> sets a week <span class="mute">· growth range 10–20</span></p>'+
-    '<p><b>Strength:</b> '+(o.gain==null?'<span class="mute">needs 2+ sessions a week apart</span>':(o.gain>=0?'+':'')+Math.round(o.gain*100)+'% estimated max')+'</p>'+
-    (best.length?'<p><b>Heaviest:</b> '+best.slice(0,4).map(([id,b])=>{const n=v=>Math.round(v*100)/100;return esc(EXN[id]||id)+' '+(TWOSIDE[id]?n(b.w*2)+' '+b.u+' full ('+n(b.w)+' each side)':n(b.w)+' '+b.u)+' × '+b.r}).join(' · ')+'</p>':'');
+    (o.level?'<table class="lvt"><tbody><tr><td>Weekly sets</td><td>'+(Math.round(o.spw*10)/10)+'</td><td>'+o.setScore.toFixed(1)+' / 10</td></tr>'+
+      '<tr><td>Overall strength</td><td>'+(o.gain==null?'–':pc(o.gain))+'</td><td>'+(o.strScore==null?'–':o.strScore.toFixed(1)+' / 10')+'</td></tr></tbody></table>'+
+      '<p class="mute" style="font-size:14px">'+(o.strScore==null?'Level uses sets only for now. Strength needs 2+ sessions a week apart.':'Level = 60% sets + 40% strength = '+o.levelRaw.toFixed(1)+' → '+o.level)+'</p>':'<p class="mute">No sets logged for this muscle in the last 4 weeks.</p>')+
+    (o.low?'<p class="red" style="font-size:14px;font-weight:700">'+o.low+(o.low===1?' set':' sets')+' had too few reps for the exercise, so '+(o.low===1?'it counts':'they count')+' half. Use less weight.</p>':'')+
+    (exs.length?'<ul class="exl">'+exs.map(x=>'<li><b>'+esc(EXN[x.id]||x.id)+(x.w<1?' <small style="display:inline">helper, counts half</small>':'')+'</b><span>'+(x.g==null?'–':pc(x.g))+'</span><small style="grid-column:1/-1">'+(REPS[x.id]?'Target '+REPS[x.id].join('–')+(TIMED[x.id]?' s':' reps')+' · ':'')+'now '+esc(x.now)+(x.g==null?' · needs 2+ sessions a week apart':' · started at '+esc(x.first))+'</small></li>').join('')+'</ul><p class="mute" style="font-size:14px">% = your latest 2 sessions against your first 2 on the same exercise. A heavier machine gives no bonus, and one exercise counts for +20% at most. Strength uses weight and reps together; sets far below the target reps are left out.</p>':'');
 }
-$('#muslist').addEventListener('click',e=>{const b=e.target.closest('[data-mus]');if(!b)return;selectMus(b.dataset.mus,true)});
+$('#muslist').addEventListener('click',e=>{const b=e.target.closest('[data-mus]');if(!b)return;selectMus(b.dataset.mus,true);
+  /* put the numbers at the bottom of the screen with the 3D body above them */
+  requestAnimationFrame(()=>$('#musinfo').scrollIntoView({block:$('#musinfo').offsetHeight>innerHeight-100?'start':'end',behavior:calm()?'auto':'smooth'}))});
 function selectMus(id,spin){bodySel=bodySel===id&&!spin?null:id;renderMusList();renderMusInfo();if(B){B.highlight(bodySel);if(bodySel&&spin)B.spinTo(bodySel)}}
 
 async function buildBody(){
