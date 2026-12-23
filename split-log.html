@@ -800,7 +800,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       var ex = defFor(day, exId);
       if (ex.timed) return;
       setsObj[exId].forEach(function (s) {
-        total += (s.w || 0) * (s.u === "lb" ? LB : 1) * ((s.r || 0) + (ex.perLeg ? (s.l || 0) : 0));
+        total += (s.w || 0) * (ex.two ? 2 : 1) * (s.u === "lb" ? LB : 1) * ((s.r || 0) + (ex.perLeg ? (s.l || 0) : 0));
       });
     });
     return total;
@@ -811,7 +811,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     activeList(id).forEach(function (ex) {
       (draft.sets[ex.id] || []).forEach(function (s) {
         var r = int(s.r), l = ex.perLeg ? int(s.l) : 0;
-        if (r > 0 || l > 0) { n++; if (!ex.timed) vol += num(s.w) * storeK(s, ex) * ((s.u || nativeUnit(ex)) === "lb" ? LB : 1) * (r + l); }
+        if (r > 0 || l > 0) { n++; if (!ex.timed) vol += num(s.w) * storeK(s, ex) * (ex.two ? 2 : 1) * ((s.u || nativeUnit(ex)) === "lb" ? LB : 1) * (r + l); }
       });
     });
     return { n: n, vol: vol };

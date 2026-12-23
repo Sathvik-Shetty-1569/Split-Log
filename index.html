@@ -880,6 +880,10 @@ const EXM={
 };
 const EXN={bench:'Flat chest press',incline:'Incline press',pecdeck:'Pec deck fly',mffly:'Chest fly',dips:'Dips',shpress:'Shoulder press',lateral:'Lateral raise',reardelt:'Reverse pec deck',pulldown:'Lat pulldown',pullup:'Pull-up',row:'Seated row (neutral)',rowB:'Seated row (overhand)',preacher:'Incline dumbbell curl',hammer:'Hammer curl',cablecurl:'Cable curl',ohtri:'Overhead triceps ext.',ohtriB:'Overhead triceps ext.',forearm:'Forearm curl',revwrist:'Reverse wrist curl',deadhang:'Dead hang',coremachine:'Abs machine',kneeraise:'Leg raise',sideplank:'Side plank',hack:'Hack squat',split:'Split squat',legpress:'Leg press',legext:'Leg extension',wallsit:'Wall sit',hamcurl:'Hamstring curl',rdl:'Romanian deadlift',backext:'Back extension',calfstand:'Standing calf raise',calfpress:'Leg press calf raise',calf:'Calf raise',calfseat:'Seated calf raise'};
 const TIMED={deadhang:1,wallsit:1,sideplank:1};
+/* Loaded on two sides: Split Log always stores the weight on ONE side, so the body page doubles it to get the real full weight. */
+const TWOSIDE={hack:1,legpress:1,calfpress:1,split:1,calfstand:1,rdl:1,bench:1,incline:1,row:1,rowB:1,shpress:1};
+/* Bodyweight lifts: part of a 70 kg body that is lifted. Without it, adding weight to a pull-up would look like getting weaker. */
+const BODYPART={pullup:70,dips:70,kneeraise:25};
 const LBK=0.45359237,DAY=864e5;
 
 function gymSessions(){try{const a=JSON.parse(localStorage.getItem('splitlog.sessions')||'[]');return Array.isArray(a)?a.filter(s=>s&&s.ts&&s.sets):[]}catch(e){return[]}}
@@ -897,7 +901,7 @@ function muscleStats(){
     const arr=(s.sets[id]||[]).filter(x=>(x.r||0)>0||(x.l||0)>0);if(!arr.length)return;
     if(s.ts>=from)Object.keys(map).forEach(m=>out[m].sets+=arr.length*map[m]);
     let e=0;
-    arr.forEach(x=>{const r=x.l!=null?Math.min(x.r||0,x.l||0):(x.r||0),kg=(x.w||0)*(x.u==='lb'?LBK:1);e=Math.max(e,TIMED[id]||!kg?r:kg*(1+r/30));
+    arr.forEach(x=>{const r=x.l!=null?Math.min(x.r||0,x.l||0):(x.r||0),kg=(x.w||0)*(x.u==='lb'?LBK:1)*(TWOSIDE[id]?2:1),load=kg+(BODYPART[id]||0);e=Math.max(e,TIMED[id]||!load?r:load*(1+r/30));
       Object.keys(map).forEach(m=>{if(map[m]<1)return;const b=out[m].best[id];if(x.w&&(!b||kg>b.kg))out[m].best[id]={kg,w:x.w,u:x.u||'kg',r:x.r}})});
     (perEx[id]=perEx[id]||[]).push({ts:s.ts,e});
   }));
@@ -968,7 +972,7 @@ function renderMusInfo(){
     '<p>'+lvBar(o.level)+' '+tagOf(st,bodySel)+'</p>'+
     '<p><b>'+(Math.round(o.spw*10)/10)+'</b> sets a week <span class="mute">· growth range 10–20</span></p>'+
     '<p><b>Strength:</b> '+(o.gain==null?'<span class="mute">needs 2+ sessions a week apart</span>':(o.gain>=0?'+':'')+Math.round(o.gain*100)+'% estimated max')+'</p>'+
-    (best.length?'<p><b>Heaviest:</b> '+best.slice(0,4).map(([id,b])=>esc(EXN[id]||id)+' '+(Math.round(b.w*100)/100)+' '+b.u+' × '+b.r).join(' · ')+'</p>':'');
+    (best.length?'<p><b>Heaviest:</b> '+best.slice(0,4).map(([id,b])=>{const n=v=>Math.round(v*100)/100;return esc(EXN[id]||id)+' '+(TWOSIDE[id]?n(b.w*2)+' '+b.u+' full ('+n(b.w)+' each side)':n(b.w)+' '+b.u)+' × '+b.r}).join(' · ')+'</p>':'');
 }
 $('#muslist').addEventListener('click',e=>{const b=e.target.closest('[data-mus]');if(!b)return;selectMus(b.dataset.mus,true)});
 function selectMus(id,spin){bodySel=bodySel===id&&!spin?null:id;renderMusList();renderMusInfo();if(B){B.highlight(bodySel);if(bodySel&&spin)B.spinTo(bodySel)}}
