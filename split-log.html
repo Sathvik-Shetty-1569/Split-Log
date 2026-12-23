@@ -233,14 +233,14 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   "use strict";
 
   /* ---------- plan ---------- */
-  /* Upper / Lower / Arms+Shoulders+Abs / Push / Pull / Legs / Rest.
+  /* Upper / Lower / Arms+Shoulders+Abs / Push / Pull / Legs / Rest + wall sit.
      Every muscle about 10+ sets a week (compound sets count half for helper muscles). */
   var LEGRAISE = { id: "kneeraise", name: "Leg raise (vertical leg raise station)", sets: 3, lo: 10, hi: 15, up: "a light ankle weight, or a dumbbell between your feet",
     cue: "Knees bent. Curl your pelvis up at the top so your abs do the work, not your hip flexors. 2 seconds down." };
   var PLAN = {
     upperA: { label: "Upper", sub: "Chest, back, shoulders, arms, abs", ex: [
       { id: "bench", name: "Flat chest press (convergent machine)", sets: 3, lo: 8, hi: 12, up: "5 kg", warm: { pct: 50, r: "8" } },
-      { id: "pulldown", name: "Lat pulldown", sets: 3, lo: 8, hi: 12, up: "2.5 kg", warm: { pct: 50, r: "8" } },
+      { id: "pulldown", name: "Lat pulldown", sets: 4, lo: 8, hi: 12, up: "2.5 kg", warm: { pct: 50, r: "8" } },
       { id: "row", name: "Seated row machine (neutral grip)", sets: 3, lo: 8, hi: 12, up: "5 kg",
         cue: "Palms face each other, chest against the pad, elbows close to your body. Pull your elbows back, squeeze your shoulder blades for 1 second, 2 seconds back out." },
       { id: "lateral", name: "Standing lateral raise", sets: 3, lo: 12, hi: 15, up: "1 to 2.5 kg", cue: "Raise to shoulder height, 2-3 seconds down." },
@@ -265,16 +265,18 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         cue: "Knees straight but not locked, safety catches set. Pause 1 second at the bottom." }
     ] },
     accessory: { label: "Arms + Shoulders + Abs", sub: "Side and rear shoulders, biceps, forearms, abs",
-      note: "Short session, about 40 minutes. Small muscles, so 60-90 seconds rest is enough. No legs today, so your knees get the day off.",
+      note: "Small-muscle session, about 50 minutes. Small muscles, so 60-90 seconds rest is enough. No legs today, so your knees get the day off.",
       ex: [
       { id: "lateral", name: "Standing lateral raise", sets: 3, lo: 12, hi: 15, up: "1 to 2.5 kg", cue: "Raise to shoulder height, 2-3 seconds down." },
-      { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 3, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
+      { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 4, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
       { id: "hammer", name: "Hammer curl (biceps + top of forearm)", sets: 2, lo: 10, hi: 12, up: "1 to 2 kg per dumbbell",
         cue: "Palms face each other the whole time. 3 seconds down. Log the weight of one dumbbell." },
       { id: "forearm", name: "Forearm curl", sets: 3, lo: 12, hi: 15, up: "2.5 kg", cue: "Slow on the way down." },
       { id: "coremachine", name: "Abs machine (core machine crunch)", sets: 4, lo: 10, hi: 15, up: "2.5 kg",
-        cue: "Curl your ribs toward your pelvis. Slow on the way back." },
-      LEGRAISE
+        cue: "Straight crunches only, no twisting. Curl your ribs toward your pelvis. Slow on the way back." },
+      LEGRAISE,
+      { id: "sideplank", name: "Side plank (side abs)", sets: 2, lo: 20, hi: 40, timed: true, perLeg: true, perWord: "side", up: "5 s per hold",
+        cue: "Enter seconds for the right and left side. Elbow under your shoulder, body in one straight line, hips up. End the hold when your hips drop." }
     ] },
     upperB: { label: "Push", sub: "Chest, shoulders, triceps", ex: [
       { id: "incline", name: "Incline convergent press", sets: 3, lo: 8, hi: 12, up: "5 kg", warm: { pct: 50, r: "8" } },
@@ -285,7 +287,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       { id: "ohtriB", name: "Overhead cable triceps extension", sets: 3, lo: 10, hi: 12, up: "2.5 kg", cue: "Take 3 seconds going down. Get a full stretch at the bottom. If the cable is taken, use a dumbbell overhead extension with both hands." }
     ] },
     pull: { label: "Pull", sub: "Back, rear shoulders, biceps, forearms", ex: [
-      { id: "pullup", name: "Pull-up (bodyweight)", sets: 3, lo: 6, hi: 10, up: "a few kg, such as a dumbbell held between your feet", warm: { bw: true, r: "4" },
+      { id: "pullup", name: "Pull-up (bodyweight)", sets: 4, lo: 6, hi: 10, up: "a few kg, such as a dumbbell held between your feet", warm: { bw: true, r: "4" },
         cue: "Weight means extra weight added. Leave it blank for bodyweight. Chin over the bar, full stretch at the bottom, 2 seconds down. Stop each set 1-2 reps before you cannot do another." },
       { id: "rowB", name: "Seated row machine (overhand grip)", sets: 3, lo: 8, hi: 12, up: "5 kg",
         cue: "Palms face down, chest against the pad, elbows wide at about shoulder height. Pull your elbows back, squeeze your shoulder blades for 1 second, 2 seconds back out. This version works your rear shoulders and upper back more." },
@@ -309,6 +311,12 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         cue: "Knees straight but not locked, balls of your feet on a plate or step. Pause 1 second at the bottom stretch." },
       { id: "calfpress", name: "Leg press calf raise", sets: 3, lo: 12, hi: 20, shared: true, unit: "lb", up: "5 lb per side",
         cue: "Knees straight but not locked, safety catches set. Pause 1 second at the bottom." }
+    ] },
+    sunday: { label: "Rest + wall sit", sub: "Knee support, about 5 minutes", lower: true,
+      note: "Rest day. Only wall sits, no other lifting. Rest about 1-2 minutes between holds. If your knee goes above 3 out of 10, slide up higher or stop.",
+      ex: [
+      { id: "wallsit", name: "Wall sit", sets: 3, lo: 30, hi: 45, knee: true, timed: true, up: "5 s per hold",
+        cue: "Enter seconds. Back flat on the wall, feet flat, knees in line with your toes. Slide down only as far as it stays pain-free, never lower than thighs level with the floor. Weight blank means bodyweight." }
     ] }
   };
   var WEEK = [
@@ -318,7 +326,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     { dow: 4, id: "upperB", short: "Push" },
     { dow: 5, id: "pull", short: "Pull" },
     { dow: 6, id: "lowerB", short: "Legs" },
-    { dow: 0, kind: "rest", short: "Rest" }
+    { dow: 0, id: "sunday", short: "Rest" }
   ];
   /* How each exercise is loaded.
      stack  = selectorised machine or cable: kg only, 5 kg steps.
@@ -364,8 +372,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   var RETIRED = {
     mffly: "Chest fly (Multi Flight machine)",
     calf: "Calf raise (leg press or Smith)",
-    calfseat: "Seated calf raise (Smith, bench under the bar)",
-    wallsit: "Wall sit"
+    calfseat: "Seated calf raise (Smith, bench under the bar)"
   };
 
   var CAT = {};
@@ -723,7 +730,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var step = stepOf(ex);
     var Wd = snapW(ex, W, unit);
     var rep = ex.timed ? " s" : " reps";
-    var per = ex.perLeg ? " per leg" : "";
+    var per = ex.perLeg ? " per " + (ex.perWord || "leg") : "";
     var full = top.length >= ex.sets && minR >= ex.hi;
     var aim = Math.min(ex.hi, minR + (ex.timed ? 5 : 1));
     var sg = {
@@ -766,7 +773,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   }
   function setsText(ex, arr, unit) {
     return arr.map(function (s) {
-      if (ex.perLeg) return wtxt(ex, s, unit) + " R" + s.r + "/L" + s.l;
+      if (ex.perLeg) return wtxt(ex, s, unit) + " R" + s.r + "/L" + s.l + (ex.timed ? "s" : "");
       return wtxt(ex, s, unit) + "×" + s.r + (ex.timed ? "s" : "");
     }).join("   ");
   }
@@ -1204,7 +1211,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var article = h("article", { "class": "ex", "data-slot": slot.id },
       h("div", { "class": "exhead" },
         h("h3", { text: ex.name }),
-        h("span", { "class": "target", text: ex.sets + (ex.drop ? " + drop" : "") + " × " + ex.lo + "-" + ex.hi + (ex.timed ? " s" : "") + (ex.perLeg ? " /leg" : "") })
+        h("span", { "class": "target", text: ex.sets + (ex.drop ? " + drop" : "") + " × " + ex.lo + "-" + ex.hi + (ex.timed ? " s" : "") + (ex.perLeg ? " /" + (ex.perWord || "leg") : "") })
       ),
       swapped ? h("p", { "class": "swapnote", text: "Swapped in for " + slot.name + ". Resets when you save." }) : null,
       ex.cue ? h("p", { "class": "cue", text: ex.cue }) : null,
@@ -1299,7 +1306,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       h("h2", { text: day.label }),
       h("p", { text: DOW_NAMES[w.dow] + " · " + day.sub })
     ));
-    if (day.lower) {
+    if (day.lower && !day.note) {
       body.append(h("div", { "class": "note" },
         h("strong", { text: "Warm-up. " }),
         "5 minutes of walking or a bike, then banded lateral walks, 2-3 sets of 15 steps per side. Keep knee pain at 3 out of 10 or lower."

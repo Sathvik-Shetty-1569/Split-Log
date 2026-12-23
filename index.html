@@ -210,7 +210,7 @@ tr.gymrow td{background:var(--soft)}
 .split li span:last-child{font-weight:800;white-space:nowrap}
 </style>
 <section id="v-gym" hidden>
-  <div><h1>Gym</h1><p class="lead">Upper, Lower, Arms, Push, Pull, Legs. Sunday is rest.</p></div>
+  <div><h1>Gym</h1><p class="lead">Upper, Lower, Arms, Push, Pull, Legs. Sunday is rest with 3 wall sits.</p></div>
   <div id="gymhome" style="display:flex;flex-direction:column;gap:18px">
     <button class="btn fill" id="open-log" style="align-self:flex-start;font-size:20px;min-height:56px;padding:0 22px">Open Split Log ›</button>
     <div class="split" id="split"></div>
@@ -821,7 +821,7 @@ $('#heat').addEventListener('click',e=>{const b=e.target.closest('button[data-k]
 const MORN=[['7:00–7:15','Wake up','Water, brush, face wash. Open this app between 7:00 and 7:10.'],['7:15–7:25','Meditate','10 minutes, plain timer.'],['7:25–9:30','DSA','2–3 new problems + 1–2 revision.'],['9:30–9:45','Bath','Full bath + hair-care routine.'],['9:45–10:15','Breakfast + reading','Read while eating, no screen.'],['10:15–12:45','AI prep — block 1','Current roadmap topic.']];
 const EVE=[['6:30–7:15','Communication','Mon, Wed, Thu HR · Tue, Fri project defense · Sat job applications.'],['7:15–7:45','Recall + plan','Write what you learned from memory. Pick tomorrow’s first problem.'],['7:45–8:30','Free','Offline.'],['8:30–9:15','Dinner + 1 episode','The only entertainment slot. 45 min max.'],['9:15–10:15','Wind down','Reading, no reels.'],['10:15–10:30','Face care + hair care','Skin + hair routine.'],['10:30–10:45','Phone away','Out of arm’s reach.'],['10:45–11:00','Bed','Lights out at 11:00.']];
 const TT={
-  solo:MORN.concat([['12:45–1:00','Get ready','Travel to gym.',1],['1:00–2:15','Gym','Today’s split. Wednesday is short, done by about 1:45.',1],['2:15–2:45','Rinse + shake','Whey + milk + creatine.',1],['2:45–3:30','Lunch + reading','Read while eating.'],['3:30–3:50','Rest','20 min max.'],['3:50–6:15','AI prep — block 2','Saturday: weekly revision + aptitude.'],['6:15–6:30','Break','Walk, water.']]).concat(EVE),
+  solo:MORN.concat([['12:45–1:00','Get ready','Travel to gym.',1],['1:00–2:15','Gym','Today’s split. Wednesday is shorter, done by about 1:55.',1],['2:15–2:45','Rinse + shake','Whey + milk + creatine.',1],['2:45–3:30','Lunch + reading','Read while eating.'],['3:30–3:50','Rest','20 min max.'],['3:50–6:15','AI prep — block 2','Saturday: weekly revision + aptitude.'],['6:15–6:30','Break','Walk, water.']]).concat(EVE),
   partner:MORN.concat([['12:45–1:30','Lunch + reading','Read while eating.'],['1:30–1:50','Rest','20 min max.'],['1:50–3:45','AI prep — block 2','Saturday: weekly revision + aptitude.'],['3:45–4:00','Get ready','Meet your gym partner.',1],['4:00–5:30','Gym with partner','Today’s split.',1],['5:30–6:00','Rinse + shake','Whey + milk + creatine.',1],['6:00–6:30','Break','Walk, water.']]).concat(EVE),
   sun:[['7:00–7:25','Wake up + meditate','Open this app between 7:00 and 7:10.'],['7:25–8:30','DSA revision','Redo 3 problems from this week, cold.'],['8:30–9:15','Bath + breakfast','Read while eating.'],['9:15–12:15','Week review or revision','What failed this week, and next week’s targets.'],['12:15 onward','Rest','Free. One movie or 2–3 hours of entertainment allowed.'],['10:45–11:00 pm','Bed','Same lights-out as weekdays.']]
 };
@@ -833,13 +833,13 @@ $('#t-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(
 
 /* ---------- gym: split overview, and Split Log running live inside the app ---------- */
 const SPLIT=[
-  [1,'Upper',[['Flat chest press',3],['Lat pulldown',3],['Seated row (neutral)',3],['Lateral raise',3],['Incline dumbbell curl',2],['Overhead triceps ext.',2],['Leg raise',3]]],
+  [1,'Upper',[['Flat chest press',3],['Lat pulldown',4],['Seated row (neutral)',3],['Lateral raise',3],['Incline dumbbell curl',2],['Overhead triceps ext.',2],['Leg raise',3]]],
   [2,'Lower',[['Hack squat',3],['Hamstring curl',4],['Split squat',3],['Leg extension',3],['Standing calf raise',3],['Leg press calf raise',3]]],
-  [3,'Arms + Shoulders + Abs',[['Lateral raise',3],['Reverse pec deck',3],['Hammer curl',2],['Forearm curl',3],['Abs machine',4],['Leg raise',3]]],
+  [3,'Arms + Shoulders + Abs',[['Lateral raise',3],['Reverse pec deck',4],['Hammer curl',2],['Forearm curl',3],['Abs machine',4],['Leg raise',3],['Side plank',2]]],
   [4,'Push',[['Incline press',3],['Shoulder press',3],['Pec deck fly',3],['Lateral raise',4],['Dips',2],['Overhead triceps ext.',3]]],
-  [5,'Pull',[['Pull-up',3],['Seated row (overhand)',3],['Reverse pec deck',4],['Cable curl',2],['Reverse wrist curl',3],['Dead hang',2]]],
+  [5,'Pull',[['Pull-up',4],['Seated row (overhand)',3],['Reverse pec deck',4],['Cable curl',2],['Reverse wrist curl',3],['Dead hang',2]]],
   [6,'Legs',[['Leg press',3],['Split squat',3],['Romanian deadlift',3],['Hamstring curl',3],['Back extension',2],['Standing calf raise',3],['Leg press calf raise',3]]],
-  [0,'Rest',[]]
+  [0,'Rest',[['Wall sit',3]]]
 ];
 let gymEmbed=null;
 function renderGym(){
@@ -873,13 +873,13 @@ const EXM={
   shpress:{fdelt:1,sdelt:.5,triceps:.5},lateral:{sdelt:1},reardelt:{rdelt:1,upback:.5},
   pulldown:{lats:1,biceps:.5,upback:.5},pullup:{lats:1,biceps:.5,upback:.5},row:{upback:1,lats:.5,biceps:.5},rowB:{upback:1,rdelt:.5,biceps:.5},
   preacher:{biceps:1},hammer:{biceps:1,forearms:.5},cablecurl:{biceps:1},ohtri:{triceps:1},ohtriB:{triceps:1},
-  forearm:{forearms:1},revwrist:{forearms:1},deadhang:{forearms:1},coremachine:{abs:1},kneeraise:{abs:1},
+  forearm:{forearms:1},revwrist:{forearms:1},deadhang:{forearms:1},coremachine:{abs:1},kneeraise:{abs:1},sideplank:{abs:.5},
   hack:{quads:1,glutes:.5},split:{quads:1,glutes:.5},legpress:{quads:1,glutes:.5},legext:{quads:1},wallsit:{quads:1},
   hamcurl:{hams:1},rdl:{hams:1,glutes:.5,lowback:.5},backext:{lowback:1,glutes:.5,hams:.5},
   calfstand:{calves:1},calfpress:{calves:1},calf:{calves:1},calfseat:{calves:1}
 };
-const EXN={bench:'Flat chest press',incline:'Incline press',pecdeck:'Pec deck fly',mffly:'Chest fly',dips:'Dips',shpress:'Shoulder press',lateral:'Lateral raise',reardelt:'Reverse pec deck',pulldown:'Lat pulldown',pullup:'Pull-up',row:'Seated row (neutral)',rowB:'Seated row (overhand)',preacher:'Incline dumbbell curl',hammer:'Hammer curl',cablecurl:'Cable curl',ohtri:'Overhead triceps ext.',ohtriB:'Overhead triceps ext.',forearm:'Forearm curl',revwrist:'Reverse wrist curl',deadhang:'Dead hang',coremachine:'Abs machine',kneeraise:'Leg raise',hack:'Hack squat',split:'Split squat',legpress:'Leg press',legext:'Leg extension',wallsit:'Wall sit',hamcurl:'Hamstring curl',rdl:'Romanian deadlift',backext:'Back extension',calfstand:'Standing calf raise',calfpress:'Leg press calf raise',calf:'Calf raise',calfseat:'Seated calf raise'};
-const TIMED={deadhang:1,wallsit:1};
+const EXN={bench:'Flat chest press',incline:'Incline press',pecdeck:'Pec deck fly',mffly:'Chest fly',dips:'Dips',shpress:'Shoulder press',lateral:'Lateral raise',reardelt:'Reverse pec deck',pulldown:'Lat pulldown',pullup:'Pull-up',row:'Seated row (neutral)',rowB:'Seated row (overhand)',preacher:'Incline dumbbell curl',hammer:'Hammer curl',cablecurl:'Cable curl',ohtri:'Overhead triceps ext.',ohtriB:'Overhead triceps ext.',forearm:'Forearm curl',revwrist:'Reverse wrist curl',deadhang:'Dead hang',coremachine:'Abs machine',kneeraise:'Leg raise',sideplank:'Side plank',hack:'Hack squat',split:'Split squat',legpress:'Leg press',legext:'Leg extension',wallsit:'Wall sit',hamcurl:'Hamstring curl',rdl:'Romanian deadlift',backext:'Back extension',calfstand:'Standing calf raise',calfpress:'Leg press calf raise',calf:'Calf raise',calfseat:'Seated calf raise'};
+const TIMED={deadhang:1,wallsit:1,sideplank:1};
 const LBK=0.45359237,DAY=864e5;
 
 function gymSessions(){try{const a=JSON.parse(localStorage.getItem('splitlog.sessions')||'[]');return Array.isArray(a)?a.filter(s=>s&&s.ts&&s.sets):[]}catch(e){return[]}}
