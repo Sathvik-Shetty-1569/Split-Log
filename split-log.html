@@ -237,6 +237,10 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
      Every muscle about 10+ sets a week (compound sets count half for helper muscles). */
   var LEGRAISE = { id: "kneeraise", name: "Leg raise (vertical leg raise station)", sets: 3, lo: 10, hi: 15, up: "a light ankle weight, or a dumbbell between your feet",
     cue: "Knees bent. Curl your pelvis up at the top so your abs do the work, not your hip flexors. 2 seconds down." };
+  /* Same two forearm lifts on Arms day and Pull day. shared = suggestions follow your latest session from either day. */
+  var FOREARM = { id: "forearm", name: "Forearm curl", sets: 2, shared: true, lo: 12, hi: 15, up: "2.5 kg", cue: "Slow on the way down." };
+  var REVWRIST = { id: "revwrist", name: "Reverse wrist curl (top of forearm)", sets: 2, shared: true, lo: 12, hi: 15, up: "1 to 2.5 kg",
+    cue: "Forearms resting on a bench, palms facing down. Lift the backs of your hands, lower for 2-3 seconds. Start light." };
   var PLAN = {
     upperA: { label: "Upper", sub: "Chest, back, shoulders, arms, abs", ex: [
       { id: "bench", name: "Flat chest press (convergent machine)", sets: 3, lo: 8, hi: 12, up: "2.5 kg", warm: { pct: 50, r: "8" } },
@@ -271,7 +275,8 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 4, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
       { id: "hammer", name: "Hammer curl (biceps + top of forearm)", sets: 2, lo: 10, hi: 12, up: "1 to 2 kg per dumbbell",
         cue: "Palms face each other the whole time. 3 seconds down. Log the weight of one dumbbell." },
-      { id: "forearm", name: "Forearm curl", sets: 3, lo: 12, hi: 15, up: "2.5 kg", cue: "Slow on the way down." },
+      FOREARM,
+      REVWRIST,
       { id: "coremachine", name: "Abs machine (core machine crunch)", sets: 4, lo: 10, hi: 15, up: "2.5 kg",
         cue: "Straight crunches only, no twisting. Curl your ribs toward your pelvis. Slow on the way back." },
       LEGRAISE,
@@ -293,8 +298,8 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         cue: "Palms face down, chest against the pad, elbows wide at about shoulder height. Pull your elbows back, squeeze your shoulder blades for 1 second, 2 seconds back out. This version works your rear shoulders and upper back more." },
       { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 4, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
       { id: "cablecurl", name: "Cable curl", sets: 2, lo: 12, hi: 15, up: "2.5 kg" },
-      { id: "revwrist", name: "Reverse wrist curl (top of forearm)", sets: 3, lo: 12, hi: 15, up: "1 to 2.5 kg",
-        cue: "Forearms resting on a bench, palms facing down. Lift the backs of your hands, lower for 2-3 seconds. Start light." },
+      FOREARM,
+      REVWRIST,
       { id: "deadhang", name: "Dead hang", sets: 2, lo: 20, hi: 40, timed: true, up: "5 s per hold",
         cue: "Enter seconds. End the hold when your grip or form goes." }
     ] },

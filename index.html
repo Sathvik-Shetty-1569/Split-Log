@@ -840,9 +840,9 @@ $('#t-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(
 const SPLIT=[
   [1,'Upper',[['Flat chest press',3],['Lat pulldown',4],['Seated row (neutral)',3],['Lateral raise',3],['Incline dumbbell curl',2],['Overhead triceps ext.',2],['Leg raise',3]]],
   [2,'Lower',[['Hack squat',3],['Hamstring curl',4],['Split squat',3],['Leg extension',3],['Standing calf raise',3],['Leg press calf raise',3]]],
-  [3,'Arms + Shoulders + Abs',[['Lateral raise',3],['Reverse pec deck',4],['Hammer curl',2],['Forearm curl',3],['Abs machine',4],['Leg raise',3],['Side plank',2]]],
-  [4,'Push',[['Incline press',3],['Shoulder press',3],['Pec deck fly',3],['Lateral raise',4],['Dips',2],['Overhead triceps ext.',3]]],
-  [5,'Pull',[['Pull-up',4],['Seated row (overhand)',3],['Reverse pec deck',4],['Cable curl',2],['Reverse wrist curl',3],['Dead hang',2]]],
+  [3,'Arms + Shoulders + Abs',[['Lateral raise',3],['Reverse pec deck',4],['Hammer curl',2],['Forearm curl',2],['Reverse wrist curl',2],['Abs machine',4],['Leg raise',3],['Side plank',2]]],
+  [4,'Push',[['Incline convergent press',3],['Shoulder press',3],['Pec deck fly',3],['Lateral raise',4],['Dips',2],['Overhead triceps ext.',3]]],
+  [5,'Pull',[['Pull-up',4],['Seated row (overhand)',3],['Reverse pec deck',4],['Cable curl',2],['Forearm curl',2],['Reverse wrist curl',2],['Dead hang',2]]],
   [6,'Legs',[['Leg press',3],['Split squat',3],['Romanian deadlift',3],['Hamstring curl',3],['Back extension',2],['Standing calf raise',3],['Leg press calf raise',3]]],
   [0,'Rest',[['Wall sit',3]]]
 ];
@@ -883,7 +883,7 @@ const EXM={
   hamcurl:{hams:1},rdl:{hams:1,glutes:.5,lowback:.5},backext:{lowback:1,glutes:.5,hams:.5},
   calfstand:{calves:1},calfpress:{calves:1},calf:{calves:1},calfseat:{calves:1}
 };
-const EXN={bench:'Flat chest press',incline:'Incline press',pecdeck:'Pec deck fly',mffly:'Chest fly',dips:'Dips',shpress:'Shoulder press',lateral:'Lateral raise',reardelt:'Reverse pec deck',pulldown:'Lat pulldown',pullup:'Pull-up',row:'Seated row (neutral)',rowB:'Seated row (overhand)',preacher:'Incline dumbbell curl',hammer:'Hammer curl',cablecurl:'Cable curl',ohtri:'Overhead triceps ext.',ohtriB:'Overhead triceps ext.',forearm:'Forearm curl',revwrist:'Reverse wrist curl',deadhang:'Dead hang',coremachine:'Abs machine',kneeraise:'Leg raise',sideplank:'Side plank',hack:'Hack squat',split:'Split squat',legpress:'Leg press',legext:'Leg extension',wallsit:'Wall sit',hamcurl:'Hamstring curl',rdl:'Romanian deadlift',backext:'Back extension',calfstand:'Standing calf raise',calfpress:'Leg press calf raise',calf:'Calf raise',calfseat:'Seated calf raise'};
+const EXN={bench:'Flat chest press',incline:'Incline convergent press',pecdeck:'Pec deck fly',mffly:'Chest fly',dips:'Dips',shpress:'Shoulder press',lateral:'Lateral raise',reardelt:'Reverse pec deck',pulldown:'Lat pulldown',pullup:'Pull-up',row:'Seated row (neutral)',rowB:'Seated row (overhand)',preacher:'Incline dumbbell curl',hammer:'Hammer curl',cablecurl:'Cable curl',ohtri:'Overhead triceps ext.',ohtriB:'Overhead triceps ext.',forearm:'Forearm curl',revwrist:'Reverse wrist curl',deadhang:'Dead hang',coremachine:'Abs machine',kneeraise:'Leg raise',sideplank:'Side plank',hack:'Hack squat',split:'Split squat',legpress:'Leg press',legext:'Leg extension',wallsit:'Wall sit',hamcurl:'Hamstring curl',rdl:'Romanian deadlift',backext:'Back extension',calfstand:'Standing calf raise',calfpress:'Leg press calf raise',calf:'Calf raise',calfseat:'Seated calf raise'};
 const TIMED={deadhang:1,wallsit:1,sideplank:1};
 /* Loaded on two sides: Split Log always stores the weight on ONE side, so the body page doubles it to get the real full weight. */
 const TWOSIDE={hack:1,legpress:1,calfpress:1,split:1,calfstand:1,rdl:1,bench:1,incline:1,row:1,rowB:1,shpress:1};
