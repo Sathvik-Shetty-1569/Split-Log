@@ -528,6 +528,23 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     draftTimer = setTimeout(flushDraft, 300);
   }
 
+  /* The session is saved on the day you typed the first number, at that time + 1.5 hours (never past 11:59 pm of that day).
+     Clearing every box resets it. Typing again in a draft more than 3 days old counts as a new session. */
+  var STALE = 3 * 864e5, SESSION_LEN = 90 * 60000;
+  function sessionTime() {
+    if (!draft.startedAt) return Date.now();
+    var end = new Date(draft.startedAt);
+    end.setHours(23, 59, 0, 0);
+    return Math.max(draft.startedAt, Math.min(draft.startedAt + SESSION_LEN, end.getTime()));
+  }
+  function markStart() {
+    function filled(s) { return !!(s && (s.w || s.r || s.l)); }
+    var any = Object.keys(draft.sets).some(function (k) { return draft.sets[k].some(filled); }) ||
+      Object.keys(draft.warm).some(function (k) { return filled(draft.warm[k]); });
+    if (!any) { delete draft.startedAt; return; }
+    if (!draft.startedAt || Date.now() - draft.startedAt > STALE) draft.startedAt = Date.now();
+  }
+
   /* ---------- saved preferences: card unit and machine setup ---------- */
   var PREF_KEY = "splitlog.prefs";
   var prefs = {};
@@ -979,7 +996,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       if (s.p && s.p.length) { s.w = fmtW(totalIn(s.p, unit) * showK(ex)); s.u = unit; if (ex.two) s.b = side; }
       else { s.p = null; s.w = ""; }
     }
-    function plateChanged() { persistDraft(); build(); renderPlog(); renderTally(); }
+    function plateChanged() { markStart(); persistDraft(); build(); renderPlog(); renderTally(); }
     function addPlate(i, pl) {
       var s = sets[i];
       if (!s) return;
@@ -1073,7 +1090,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         oninput: function (e) {
           obj[key] = e.target.value;
           if (key === "w") { obj.u = unit; if (ex.two) obj.b = side; if (obj.p || ex.two) { obj.p = null; renderPlog(); } }
-          persistDraft(); renderTally();
+          markStart(); persistDraft(); renderTally();
         }
       });
       if (kind) el.setAttribute("data-ph", kind);
@@ -1476,7 +1493,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var custom = isCustom();
     var kneeDay = day.lower || (custom && customList().some(function (e) { return e.knee; }));
     var doc = {
-      ts: Date.now(), dayId: id, label: custom ? "Custom (" + day.label + " day)" : day.label, sets: out, warm: warmOut,
+      ts: sessionTime(), dayId: id, label: custom ? "Custom (" + day.label + " day)" : day.label, sets: out, warm: warmOut,
       knee: kneeDay && draft.knee !== "" ? Number(draft.knee) : null,
       kneeNext: null
     };
