@@ -336,8 +336,11 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   /* How each exercise is loaded.
      stack  = selectorised machine or cable: kg only, 5 kg steps.
      plates = loaded with plates (kg and lb mixed): gets the plate tray.
-     free   = dumbbells, bodyweight, ankle weights: typed by hand as before. */
+     db     = dumbbells: suggestions use only the sizes in DUMBBELLS.
+     free   = bodyweight, ankle weights and the rest: typed by hand. */
+  var DUMBBELLS = [2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 25, 30, 35, 40];   /* kg, your gym's sizes */
   var LOAD = {
+    preacher: "db", hammer: "db", lateral: "db", revwrist: "db",
     bench: "plates", incline: "plates", pulldown: "stack", row: "plates", rowB: "plates", ohtri: "stack", ohtriB: "stack",
     legext: "stack", hamcurl: "stack", reardelt: "stack", pecdeck: "stack", shpress: "plates", backext: "stack",
     coremachine: "stack", cablecurl: "stack",
@@ -696,12 +699,22 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   function snapW(ex, w, unit) {
     if (ex.timed) return w;
     if (ex.load === "stack") return w <= 0 ? 0 : Math.max(5, Math.round(w / 5) * 5);
+    if (ex.load === "db") {
+      if (w <= 0) return 0;
+      var kg = toUnit(w, unit, "kg");
+      if (kg > DUMBBELLS[DUMBBELLS.length - 1]) return w;
+      return toUnit(DUMBBELLS.reduce(function (a, b) { return Math.abs(b - kg) < Math.abs(a - kg) ? b : a; }), "kg", unit);
+    }
     if (ex.load === "plates") return w <= 0 ? 0 : totalIn(comboFor(ex, w, unit), unit);
     return Math.round(w * 10) / 10;
   }
   /* The next load up from W that you can build. */
   function nextW(ex, W, unit, step) {
     if (ex.load === "stack") return W + 5;
+    if (ex.load === "db") {
+      var up = DUMBBELLS.map(function (v) { return toUnit(v, "kg", unit); }).filter(function (v) { return v > W + 0.2; });
+      return up.length ? up[0] : W;   /* already on the heaviest one */
+    }
     if (ex.load === "plates") {
       for (var m = 1; m <= 8; m++) {
         var s = snapW(ex, W + step * m, unit);
@@ -709,6 +722,17 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       }
     }
     return W + step;
+  }
+
+  /* Dumbbell sizes are far apart, so going up needs more reps first.
+     dbFloor = fewest useful reps after a jump (same 60% rule as the Body page).
+     dbGoal  = reps needed now so the next size should still give dbFloor reps (Epley formula), 20 at most. */
+  function dbFloor(ex) { return Math.max(5, Math.round(ex.lo * 0.6)); }
+  function dbGoal(ex, W, unit) {
+    if (ex.load !== "db" || !(W > 0)) return ex.hi;
+    if (nextW(ex, W, unit) <= W) return 20;
+    var need = Math.ceil((nextW(ex, W, unit) / W * (1 + dbFloor(ex) / 30) - 1) * 30 - 0.01);
+    return Math.max(ex.hi, Math.min(20, need));
   }
 
   /* ---------- history and suggestions ---------- */
@@ -725,6 +749,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   function stepOf(ex) {
     if (ex.timed) return null;
     if (ex.load === "stack") return 5;
+    if (ex.load === "db") return toUnit(2.5, "kg", unitOf(ex));
     var m = /^\s*(\d+(?:\.\d+)?)/.exec(rawUp(ex) || "");
     return m ? parseFloat(m[1]) * (ex.two ? sideK(ex.two, "side") : 1) : null;
   }
@@ -753,14 +778,22 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var Wd = snapW(ex, W, unit);
     var rep = ex.timed ? " s" : " reps";
     var per = ex.perLeg ? " per " + (ex.perWord || "leg") : "";
-    var full = top.length >= ex.sets && minR >= ex.hi;
-    var aim = Math.min(ex.hi, minR + (ex.timed ? 5 : 1));
+    var db = ex.load === "db", goal = dbGoal(ex, Wd, unit), floor = db ? dbFloor(ex) : ex.lo;
+    /* logged weight is not one of the sizes: convert the reps to the nearest dumbbell */
+    var odd = db && Wd > 0 && Math.abs(Wd - W) > 0.2;
+    if (odd) minR = Math.max(floor, Math.round((W / Wd * (1 + minR / 30) - 1) * 30) - 1);
+    var last = db && Wd > 0 && nextW(ex, Wd, unit) <= Wd;
+    var full = top.length >= ex.sets && minR >= goal && !last;
+    var aim = Math.min(goal, minR + (ex.timed ? 5 : 1));
     var sg = {
       kind: "hold", work: Wd, pw: Wd ? fmtW(Wd * show) : "", pr: String(aim),
       text: "Try " + (Wd ? sayW(ex, Wd, unit) : "bodyweight") + " × " + aim + rep + per,
-      note: minR < ex.lo
-        ? "Under the " + ex.lo + rep + " floor last time. Repeat this weight. If you miss again, drop one step."
-        : "Same weight until every set reaches " + ex.hi + rep + "."
+      note: odd ? "Nearest dumbbell to the " + fmtW(W) + " " + unit + " you logged, with reps adjusted to match."
+        : last ? "This is the heaviest dumbbell. Add reps up to 20."
+        : minR < floor
+        ? "Under the " + floor + rep + " floor last time. Repeat this weight. If you miss again, drop one step."
+        : "Same weight until every set reaches " + goal + rep + "." +
+          (goal > ex.hi ? " The next dumbbell is " + fmtW(nextW(ex, Wd, unit)) + " " + unit + ", a big jump, so build extra reps first." : "")
     };
     if (!full) return sg;
     if (ex.knee && s.knee != null && s.knee > 3) {
@@ -773,9 +806,9 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         " only if your knee stayed at 3/10 or less and was pain-free next morning.";
     } else if (step != null) {
       var nw = nextW(ex, Wd, unit, step);
-      sg.kind = "add"; sg.work = nw; sg.pw = fmtW(nw * show); sg.pr = ex.lo + "-" + ex.hi;
-      sg.text = "Try " + sayW(ex, nw, unit) + " × " + ex.lo + "-" + ex.hi + rep + per + "  (+" + fmtW((nw - Wd) * show) + ")";
-      sg.note = "Top of range hit on every set last time.";
+      sg.kind = "add"; sg.work = nw; sg.pw = fmtW(nw * show); sg.pr = floor + "-" + ex.hi;
+      sg.text = "Try " + sayW(ex, nw, unit) + " × " + floor + "-" + ex.hi + rep + per + "  (+" + fmtW((nw - Wd) * show) + ")";
+      sg.note = db ? "You did " + goal + "+ reps on every set last time. Fewer reps at first is normal." : "Top of range hit on every set last time.";
     } else {
       sg.kind = "add"; sg.pr = ex.lo + "-" + ex.hi;
       sg.text = "Top of range hit. Add " + upText(ex) + ".";
@@ -1170,7 +1203,18 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var tray = trayEl();
 
     var addDd = h("dd");
-    function addText() { addDd.textContent = upText(ex) + " when you hit " + ex.hi + (ex.timed ? " s" : " reps") + " on all " + ex.sets + " sets"; }
+    function addText() {
+      if (ex.load === "db") {
+        var sg = cur.sg, f = lastFor(dayId, ex), base = 0;
+        if (sg && f) f.s.sets[ex.id].forEach(function (x) { base = Math.max(base, toUnit(x.w || 0, x.u || "kg", unit)); });
+        base = snapW(ex, base, unit);
+        if (base && nextW(ex, base, unit) <= base) { addDd.textContent = "Heaviest dumbbell reached. Add reps up to 20."; return; }
+        addDd.textContent = base ? "From " + fmtW(base) + " to " + fmtW(nextW(ex, base, unit)) + " " + unit + " when you hit " + dbGoal(ex, base, unit) + " reps on all " + ex.sets + " sets"
+          : "Next dumbbell size, after extra reps. The number shows once you log a session.";
+        return;
+      }
+      addDd.textContent = upText(ex) + " when you hit " + ex.hi + (ex.timed ? " s" : " reps") + " on all " + ex.sets + " sets";
+    }
     var setup = setupBlock(ex);
     var hintEl = h("p", { "class": "hint" });
     var tryEl = h("p", { "class": "try" });
@@ -1179,10 +1223,10 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         unit = unitOf(ex); side = sideOf(ex); build(); renderSide();
         if (tray) { var nt = trayEl(); tray.replaceWith(nt); tray = nt; }
       }
+      cur = hintFor(dayId, ex);
       addText();
       if (setup) setup.refresh();
       renderPlog();
-      cur = hintFor(dayId, ex);
       hintEl.textContent = cur.text;
       tryEl.replaceChildren();
       var sg = cur.sg;
