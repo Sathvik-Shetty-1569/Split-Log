@@ -108,10 +108,6 @@ main>section{display:flex;flex-direction:column;gap:18px}
 .g.locked .box,.g.wait .box,.g.seq .box{border-style:dashed}
 .g.seq b{color:var(--mute)}
 .g.open .box{cursor:pointer}.g.open:hover .box{background:var(--soft)}
-.ask{padding:18px;display:flex;flex-direction:column;gap:12px}
-.ask .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.ask .btn{min-height:64px;text-align:left}
-.ask .btn small{display:block;font-weight:500;font-stretch:100%;font-size:14px}
 .note{padding:12px 18px;border-top:3px solid var(--ink);font-size:14px;color:var(--mute)}
 .note.warn{color:var(--red);font-weight:700}
 .toggle{display:flex;gap:10px;align-items:center;padding:12px 18px;border-top:3px solid var(--ink);font-size:15px;cursor:pointer}
@@ -193,8 +189,8 @@ tr.gymrow td{background:var(--soft)}
 .tt{display:flex;flex-direction:column;gap:10px}
 </style>
 <section id="v-timetable" hidden>
-  <div><h1>Timetable</h1><p class="lead">Two Monday–Saturday versions, depending on when you go to the gym, plus Sunday.</p></div>
-  <div class="seg" id="t-mode"><button data-m="solo" class="on">Mon–Sat · gym 1:00</button><button data-m="partner">Mon–Sat · gym 4:00</button><button data-m="sun">Sunday</button></div>
+  <div><h1>Timetable</h1><p class="lead">Monday–Saturday with gym at 4:00, plus Sunday.</p></div>
+  <div class="seg" id="t-mode"><button data-m="week" class="on">Mon–Sat</button><button data-m="sun">Sunday</button></div>
   <div class="tt" id="tt"></div>
 </section>
 
@@ -298,18 +294,15 @@ const WAKE={id:'wake',name:'Wake up at 7',auto:'wake'};
 const SUN_SLEEP='2026-12-23';
 const SLEEP={id:'sleep',name:'Sleep by 11',auto:'sleep'};
 const water=(n)=>({id:'water'+n,name:'Drink 1 litre of water',water:true});
-const SHIFT={
-  solo:{label:'Gym at 1:00 (alone)',goals:()=>[fr('gym','Gym','13:00','14:15'),fr('post','Post-workout: rinse + shake','14:15','14:45'),fr('rest','Rest (after lunch 2:45–3:30)','15:30','15:50'),fr('ai2','AI prep — block 2','15:50','18:15')]},
-  partner:{label:'Gym at 4:00 (with partner)',goals:()=>[fr('rest','Rest (after lunch 12:45–1:30)','13:30','13:50'),fr('ai2','AI prep — block 2','13:50','15:45'),fr('gym','Gym with partner','16:00','17:30'),fr('post','Post-workout: rinse + shake','17:30','18:00')]}
-};
+const AFTERNOON=()=>[fr('rest','Rest (after lunch 12:45–1:30)','13:30','13:50'),fr('ai2','AI prep — block 2','13:50','15:45'),fr('gym','Gym','16:00','17:30'),fr('post','Post-workout: rinse + shake','17:30','18:00')];
 /* Each section's goals, in order. Strict sequence: a goal can't be ticked while any earlier goal in its section is still waiting. Tick it or cross it to move on. Water is outside the sequence: tick it any time once its section starts. */
 function sections(k){
-  const D=peek(k)||{},dw=parseKey(k).getDay();
+  const dw=parseKey(k).getDay();
   const secs=dw===0?[
     {id:'morning',label:'Sunday',from:WAKE_FROM,to:SLEEP_FROM,goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA revision','7:25','8:30'),fr('bath','Bath + breakfast','8:30','9:15'),fr('review','Week review or revision','9:15','12:15')].concat(k>=SUN_SLEEP?[SLEEP]:[])}
   ]:[
     {id:'morning',label:'Morning',from:WAKE_FROM,to:hm('12:55'),goals:[WAKE,fr('meditate','Meditate','7:15','7:25'),fr('dsa','DSA','7:25','9:30'),fr('bath','Bath','9:30','9:45'),fr('breakfast','Breakfast + reading','9:45','10:15'),fr('ai1','AI prep — block 1','10:15','12:45'),water(1)]},
-    {id:'afternoon',label:'Afternoon',from:hm('12:45'),to:hm('18:30'),goals:SHIFT[D.gym||'solo'].goals().concat([water(2)])},
+    {id:'afternoon',label:'Afternoon',from:hm('12:45'),to:hm('18:30'),goals:AFTERNOON().concat([water(2)])},
     {id:'evening',label:'Evening',from:hm('18:30'),to:WAKE_FROM+1440,goals:[fr('comm','Communication','18:30','19:15'),fr('recall','Recall + plan','19:15','19:45'),fr('groom','Face care + hair care','22:15','22:30'),water(3),SLEEP]}
   ];
   secs.forEach(sec=>{const prev=[];sec.goals=sec.goals.map(g=>{const c=Object.assign({},g,{from:sec.from});if(!g.auto&&!g.water){c.seq=prev.slice();prev.push(c)}return c})});
@@ -321,7 +314,7 @@ const allGoals=k=>sections(k).flatMap(s=>s.goals);
 const LS='goaltracker.days';
 let days={},col=null,ready=false,dirty={},chain={};
 try{days=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){days={}}
-function day(k){if(!days[k])days[k]={key:k,ticks:{},cross:{},opens:[],gym:null,screen:null,remark:'',nightUse:false};const D=days[k];D.ticks=D.ticks||{};D.cross=D.cross||{};D.opens=D.opens||[];return D}
+function day(k){if(!days[k])days[k]={key:k,ticks:{},cross:{},opens:[],screen:null,remark:'',nightUse:false};const D=days[k];D.ticks=D.ticks||{};D.cross=D.cross||{};D.opens=D.opens||[];return D}
 const peek=k=>days[k];
 function cache(){try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}}
 function save(k){
@@ -356,7 +349,7 @@ async function initStore(){
     snap.docs.forEach(d=>{const x=JSON.parse(JSON.stringify(d.data()||{}));if(!x.key)return;
       if(!dirty[x.key]){days[x.key]=x;return}
       if(first){const L=day(x.key);L.opens=[...new Set([...(x.opens||[]),...L.opens])].sort((p,q)=>p-q).slice(-80);L.ticks=Object.assign({},x.ticks||{},L.ticks);L.cross=Object.assign({},x.cross||{},L.cross);
-        if(!L.wakeAt&&x.wakeAt)L.wakeAt=x.wakeAt;if(!L.gym&&x.gym)L.gym=x.gym;if(L.screen==null&&x.screen!=null)L.screen=x.screen;if(!L.remark&&x.remark)L.remark=x.remark;L.nightUse=L.nightUse||!!x.nightUse}});
+        if(!L.wakeAt&&x.wakeAt)L.wakeAt=x.wakeAt;if(L.screen==null&&x.screen!=null)L.screen=x.screen;if(!L.remark&&x.remark)L.remark=x.remark;L.nightUse=L.nightUse||!!x.nightUse}});
     cache();
     if(!snap.metadata.fromCache&&!ready){ready=true;clearTimeout(timer);$('#syncnote').textContent='Saved to your account.';flush()}
     render();
@@ -449,16 +442,11 @@ function renderHome(){
     h='<div class="card"><header><h2>Day done</h2><span>'+(sc?sc.done+'/'+sc.total:'')+'</span></header><div class="note">'+(dw===0?'Rest of Sunday is yours. Lights out by 11:00.':nm>=SLEEP_FROM?'All goals are closed for today.':'Sleep is checked tomorrow morning. Lights out by 11:00.')+' Tap a section above to look back at it.</div></div>';
   }else{
     h='<div class="card"><header><h2>'+cur.label+'</h2><span>'+tm(cur.from)+' – '+tm(cur.to)+(live&&cur.id!==live.id?' · <button class="btn hbtn" data-sec="'+live.id+'">Back to now</button>':'')+'</span></header>';
-    if(cur.id==='afternoon'&&!D.gym){
-      h+='<div class="ask"><b class="blk">Is your gym partner coming today?</b><div class="row"><button class="btn fill" data-gymset="partner">Yes, gym at 4:00<small>AI block 2 first, 1:50–3:45</small></button><button class="btn" data-gymset="solo">No, gym at 1:00<small>Gym first, AI block 2 3:50–6:15</small></button></div></div>';
-    }else{
-      if(cur.id==='afternoon')h+='<div class="note">'+esc(SHIFT[D.gym].label)+' · <button class="btn" style="min-height:36px;padding:2px 10px" data-gymset="'+(D.gym==='solo'?'partner':'solo')+'">Switch</button></div>';
-      h+='<div>'+cur.goals.map(g=>rowHTML(k,g,g.id==='comm'?COMM[dw]:'')).join('')+'</div>';
-      h+='<div class="note">Hold the box to tick · double-tap a goal to cross or untick</div>';
-      if(cur.id==='morning'){
-        const yk=key(addDays(parseKey(k),-1)),ys=score(yk)?stat(yk,SLEEP):null;
-        h+='<div class="note">Last night: '+(ys==='done'?'slept on time':ys==='missed'?'phone used in sleep hours':ys?'checking':'no record')+'</div>';
-      }
+    h+='<div>'+cur.goals.map(g=>rowHTML(k,g,g.id==='comm'?COMM[dw]:'')).join('')+'</div>';
+    h+='<div class="note">Hold the box to tick · double-tap a goal to cross or untick</div>';
+    if(cur.id==='morning'){
+      const yk=key(addDays(parseKey(k),-1)),ys=score(yk)?stat(yk,SLEEP):null;
+      h+='<div class="note">Last night: '+(ys==='done'?'slept on time':ys==='missed'?'phone used in sleep hours':ys?'checking':'no record')+'</div>';
     }
     h+='</div>';
   }
@@ -482,9 +470,7 @@ function renderScore(k){
 function pickSec(e){const b=e.target.closest('[data-sec]');if(!b)return false;const live=currentSection(todayKey());viewSec=live&&live.id===b.dataset.sec?null:b.dataset.sec;renderHome();return true}
 $('#strip').addEventListener('click',pickSec);
 $('#card').addEventListener('click',e=>{
-  if(pickSec(e))return;
-  const set=e.target.closest('[data-gymset]');
-  if(set){const k=todayKey();day(k).gym=set.dataset.gymset;save(k);render();return}
+  pickSec(e);
 });
 
 /* ---------- sound: made in code with Web Audio, no files ---------- */
@@ -826,11 +812,10 @@ $('#heat').addEventListener('click',e=>{const b=e.target.closest('button[data-k]
 const MORN=[['7:00–7:15','Wake up','Water, brush, face wash. Open this app between 7:00 and 7:10.'],['7:15–7:25','Meditate','10 minutes, plain timer.'],['7:25–9:30','DSA','2–3 new problems + 1–2 revision.'],['9:30–9:45','Bath','Full bath + hair-care routine.'],['9:45–10:15','Breakfast + reading','Read while eating, no screen.'],['10:15–12:45','AI prep — block 1','Current roadmap topic.']];
 const EVE=[['6:30–7:15','Communication','Mon, Wed, Thu HR · Tue, Fri project defense · Sat job applications.'],['7:15–7:45','Recall + plan','Write what you learned from memory. Pick tomorrow’s first problem.'],['7:45–8:30','Free','Offline.'],['8:30–9:15','Dinner + 1 episode','The only entertainment slot. 45 min max.'],['9:15–10:15','Wind down','Reading, no reels.'],['10:15–10:30','Face care + hair care','Skin + hair routine.'],['10:30–10:45','Phone away','Out of arm’s reach.'],['10:45–11:00','Bed','Lights out at 11:00.']];
 const TT={
-  solo:MORN.concat([['12:45–1:00','Get ready','Travel to gym.',1],['1:00–2:15','Gym','Today’s split. Wednesday is shorter, done by about 1:55.',1],['2:15–2:45','Rinse + shake','Whey + milk + creatine.',1],['2:45–3:30','Lunch + reading','Read while eating.'],['3:30–3:50','Rest','20 min max.'],['3:50–6:15','AI prep — block 2','Saturday: weekly revision + aptitude.'],['6:15–6:30','Break','Walk, water.']]).concat(EVE),
-  partner:MORN.concat([['12:45–1:30','Lunch + reading','Read while eating.'],['1:30–1:50','Rest','20 min max.'],['1:50–3:45','AI prep — block 2','Saturday: weekly revision + aptitude.'],['3:45–4:00','Get ready','Meet your gym partner.',1],['4:00–5:30','Gym with partner','Today’s split.',1],['5:30–6:00','Rinse + shake','Whey + milk + creatine.',1],['6:00–6:30','Break','Walk, water.']]).concat(EVE),
+  week:MORN.concat([['12:45–1:30','Lunch + reading','Read while eating.'],['1:30–1:50','Rest','20 min max.'],['1:50–3:45','AI prep — block 2','Saturday: weekly revision + aptitude.'],['3:45–4:00','Get ready','Travel to gym.',1],['4:00–5:30','Gym','Today’s split.',1],['5:30–6:00','Rinse + shake','Whey + milk + creatine.',1],['6:00–6:30','Break','Walk, water.']]).concat(EVE),
   sun:[['7:00–7:25','Wake up + meditate','Open this app between 7:00 and 7:10.'],['7:25–8:30','DSA revision','Redo 3 problems from this week, cold.'],['8:30–9:15','Bath + breakfast','Read while eating.'],['9:15–12:15','Week review or revision','What failed this week, and next week’s targets.'],['12:15 onward','Rest','Free. One movie or 2–3 hours of entertainment allowed.'],['10:45–11:00 pm','Bed','Same lights-out as weekdays.']]
 };
-let tMode='solo';
+let tMode='week';
 function renderTT(){
   $('#tt').innerHTML='<table><thead><tr><th>Time</th><th>Block</th></tr></thead><tbody>'+TT[tMode].map(r=>'<tr class="'+(r[3]?'gymrow':'')+'"><td>'+esc(r[0])+'</td><td><b>'+esc(r[1])+'</b><small>'+esc(r[2])+'</small></td></tr>').join('')+'</tbody></table>';
 }
