@@ -155,6 +155,7 @@ textarea{width:100%;min-height:92px;border:0;border-radius:14px;background:var(-
   <div class="strip" id="strip"></div>
   <div id="card"></div>
   <div class="rows"><span id="syncnote">Loading saved days…</span><button class="btn" id="snd" aria-pressed="true">Sound on</button></div>
+  <div class="rows"><span id="bknote">Backup holds your days, remarks, workouts and settings.</span><span style="display:flex;gap:8px;flex:none"><button class="btn" id="bk-save">Back up</button><button class="btn" id="bk-load">Restore</button></span><input type="file" id="bk-file" accept=".txt,.json,text/plain,application/json" hidden></div>
 </section>
 <section id="v-graph" hidden>
   <div class="hrow"><h1>Progress</h1><div class="seg"><span class="on" style="border-radius:10px;padding:8px 16px;min-height:40px;font-weight:700;display:grid;place-items:center">Graph</span><a href="#heatmap">Heatmap</a></div></div>
@@ -478,6 +479,31 @@ function sfx(name){const c=ac();if(c&&SFX[name])try{SFX[name](c)}catch(e){}}
 function paintSnd(){const b=$('#snd');b.textContent=soundOn?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(soundOn));}
 $('#snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem(SND,soundOn?'on':'off')}catch(e){}paintSnd();if(soundOn)sfx('pop')});
 paintSnd();
+
+/* ---------- backup: everything both apps keep on this phone, in one file ---------- */
+const BK=/^(goaltracker|splitlog)\./;
+const bkCount=d=>{const n=k=>{try{const x=JSON.parse(d[k]||'null');return x?Object.keys(x).length:0}catch(e){return 0}};return n('goaltracker.days')+' days and '+n('splitlog.sessions')+' workouts'};
+function bkRead(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BK.test(k))d[k]=localStorage.getItem(k)}return d}
+$('#bk-save').addEventListener('click',async()=>{
+  const data=bkRead(),f=new File([JSON.stringify({app:'daily-goals',v:1,saved:Date.now(),data})],'daily-goals-backup-'+key(new Date())+'.txt',{type:'text/plain'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    toast('Backup made: '+bkCount(data)+'.');
+  }catch(e){if(e.name!=='AbortError')toast('Could not make the backup. Try again.')}
+});
+$('#bk-load').addEventListener('click',()=>$('#bk-file').click());
+$('#bk-file').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let b=null;try{b=JSON.parse(await f.text())}catch(x){}
+  const ks=b&&b.app==='daily-goals'&&b.data?Object.keys(b.data).filter(k=>BK.test(k)&&typeof b.data[k]==='string'):[];
+  if(!ks.length){toast('That is not a Daily goals backup file.');return}
+  const now=bkRead();
+  if(!confirm('Restore '+bkCount(b.data)+'? This replaces what is in this app now ('+bkCount(now)+').'))return;
+  try{Object.keys(now).forEach(k=>localStorage.removeItem(k));ks.forEach(k=>localStorage.setItem(k,b.data[k]))}
+  catch(x){Object.keys(now).forEach(k=>localStorage.setItem(k,now[k]));toast('Could not restore. Nothing was changed.');return}
+  location.reload();
+});
 
 /* ---------- tick, cross, untick ---------- */
 const HOLD=600;                                  /* ms of holding for a tick */
