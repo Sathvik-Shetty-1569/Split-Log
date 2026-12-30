@@ -180,6 +180,12 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
 .sidebox{display:flex;flex-direction:column;gap:6px}
 .sidebox .unit button{height:44px;font-size:15px;font-weight:700}
 .sidebox .unit button[aria-pressed="true"]{font-weight:800}
+/* 3/7 round */
+.r37{display:flex;flex-direction:column;gap:6px;border-top:2px dashed var(--fg);padding-top:10px}
+.r37 .row{display:grid;grid-template-columns:84px repeat(5,minmax(0,1fr));gap:6px}
+.mini{height:44px;padding:0;border:2px solid var(--fg);background:var(--bg);color:var(--fg);font-weight:800;font-size:18px;touch-action:manipulation}
+.mini[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.r37 .rest{margin:0;font-size:14px;font-weight:700;min-height:1.45em}
 /* custom workout builder */
 .builder{border:3px solid var(--fg);padding:14px;display:flex;flex-direction:column;gap:14px}
 .builder h3{margin:0;font-weight:850;font-stretch:112%;font-size:20px}
@@ -263,10 +269,10 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         cue: "Right leg first, match the left to the right. 3 seconds down, 3 seconds up." },
       { id: "legext", name: "Leg extension", sets: 3, lo: 10, hi: 15, knee: true, up: "2.5 kg", partial: true,
         cue: "Bottom-to-mid reps: start with knees bent about 90 degrees (stretched position), lift only to about halfway, 3 seconds down. Do not lock out. Stop if knee pain goes above 3 out of 10." },
-      { id: "calfstand", name: "Standing calf raise (Smith)", sets: 3, lo: 10, hi: 15, shared: true, up: "2.5 kg",
-        cue: "Knees straight but not locked, balls of your feet on a plate or step. Pause 1 second at the bottom stretch." },
-      { id: "calfpress", name: "Leg press calf raise", sets: 3, lo: 12, hi: 20, shared: true, unit: "lb", up: "5 lb per side",
-        cue: "Knees straight but not locked, safety catches set. Pause 1 second at the bottom." }
+      { id: "calfstand", name: "Standing calf raise (Smith)", sets: 3, lo: 10, hi: 15, shared: true, up: "2.5 kg", partial: true,
+        cue: "Bottom-half reps on every set: balls of your feet on a plate or step, let your heels drop fully, pause 1 second, then rise only to about halfway. Knees straight but not locked. The set ends when you cannot reach halfway." },
+      { id: "calfpress", name: "Leg press calf raise", sets: 3, lo: 12, hi: 20, shared: true, unit: "lb", up: "5 lb per side", partial: true,
+        cue: "Bottom-half reps on every set: let your heels drop fully, pause 1 second, then push only to about halfway. Knees straight but not locked, safety catches set. The set ends when you cannot reach halfway." }
     ] },
     accessory: { label: "Arms + Shoulders + Abs", sub: "Side and rear shoulders, biceps, forearms, abs",
       note: "Small-muscle session, about 50 minutes. Small muscles, so 60-90 seconds rest is enough. No legs today, so your knees get the day off.",
@@ -299,9 +305,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       { id: "reardelt", name: "Reverse pec deck fly (rear shoulders)", sets: 4, lo: 12, hi: 15, up: "2.5 kg", cue: "Face the pad, arms level with shoulders, squeeze your shoulder blades." },
       { id: "cablecurl", name: "Cable curl", sets: 2, lo: 12, hi: 15, up: "2.5 kg" },
       FOREARM,
-      REVWRIST,
-      { id: "deadhang", name: "Dead hang", sets: 2, lo: 20, hi: 40, timed: true, up: "5 s per hold",
-        cue: "Enter seconds. End the hold when your grip or form goes." }
+      REVWRIST
     ] },
     lowerB: { label: "Legs", sub: "Quads, hamstrings, glutes, lower back, calves", lower: true, ex: [
       { id: "legpress", name: "Leg press", sets: 3, lo: 8, hi: 12, knee: true, unit: "lb", up: "5 lb per side", warm: { pct: 50, r: "8" },
@@ -312,10 +316,10 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         cue: "Learn the form first, keep it light. Feet hip width, knees slightly bent and fixed. Push your hips back, bar slides down your thighs, back flat, until you feel a stretch in the back of the thighs (about mid-shin). Stand up by driving hips forward. 3 seconds down. Stop if your lower back rounds." },
       { id: "hamcurl", name: "Hamstring curl", sets: 3, lo: 12, hi: 15, up: "2.5 kg" },
       { id: "backext", name: "Back extension", sets: 2, lo: 10, hi: 12, up: "2.5 kg" },
-      { id: "calfstand", name: "Standing calf raise (Smith)", sets: 3, lo: 10, hi: 15, shared: true, up: "2.5 kg",
-        cue: "Knees straight but not locked, balls of your feet on a plate or step. Pause 1 second at the bottom stretch." },
-      { id: "calfpress", name: "Leg press calf raise", sets: 3, lo: 12, hi: 20, shared: true, unit: "lb", up: "5 lb per side",
-        cue: "Knees straight but not locked, safety catches set. Pause 1 second at the bottom." }
+      { id: "calfstand", name: "Standing calf raise (Smith)", sets: 3, lo: 10, hi: 15, shared: true, up: "2.5 kg", partial: true,
+        cue: "Bottom-half reps on every set: balls of your feet on a plate or step, let your heels drop fully, pause 1 second, then rise only to about halfway. Knees straight but not locked. The set ends when you cannot reach halfway." },
+      { id: "calfpress", name: "Leg press calf raise", sets: 3, lo: 12, hi: 20, shared: true, unit: "lb", up: "5 lb per side", partial: true,
+        cue: "Bottom-half reps on every set: let your heels drop fully, pause 1 second, then push only to about halfway. Knees straight but not locked, safety catches set. The set ends when you cannot reach halfway." }
     ] },
     sunday: { label: "Rest + wall sit", sub: "Knee support, about 5 minutes", lower: true,
       note: "Rest day. Only wall sits, no other lifting. Rest about 1-2 minutes between holds. If your knee goes above 3 out of 10, slide up higher or stop.",
@@ -357,6 +361,11 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     });
   });
 
+  /* 3/7 round: 3, 4, 5, 6, 7 reps with one weight and 15 s rest between. It replaces the last sets of an exercise.
+     normal = normal sets kept before the round, on = used by default. The button on the card switches it. */
+  var R37 = { pull: { cablecurl: { normal: 0, on: true } }, accessory: { reardelt: { normal: 2 } } };
+  var MINI = [3, 4, 5, 6, 7], MINI_REST = 15, MINI_ALL = 25;
+
   var DOW_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var RESTINFO = { rest: { title: "Rest day", text: "Full rest. No lifting and no running. Eat well and sleep 7-9 hours." } };
 
@@ -378,6 +387,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   };
 
   var RETIRED = {
+    deadhang: "Dead hang",
     mffly: "Chest fly (Multi Flight machine)",
     calf: "Calf raise (leg press or Smith)",
     calfseat: "Seated calf raise (Smith, bench under the bar)"
@@ -443,7 +453,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   var tab = "log";
   var sessions = [];
   var store = null;
-  var draft = { sets: {}, warm: {}, swap: {}, knee: "", custom: null };
+  var draft = { sets: {}, warm: {}, swap: {}, rounds: {}, knee: "", custom: null };
   var open = {};
   var swapOpen = {};
   var sureDel = null;
@@ -469,6 +479,13 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var t = draft.swap && draft.swap[slot.id];
     return t && CAT[t] ? CAT[t] : slot;
   }
+  function r37Def(dayId, slot) { return !isCustom() && activeEx(slot) === slot && R37[dayId] ? R37[dayId][slot.id] || null : null; }
+  /* The exercise as done today: swapped, or with a 3/7 round in place of its last sets. */
+  function todayEx(dayId, slot) {
+    var d = r37Def(dayId, slot), p = d && prefs["r37-" + dayId + "-" + slot.id];
+    if (!d || !(p ? p.on : d.on)) return activeEx(slot);
+    return Object.assign({}, slot, { sets: d.normal, r37: true });
+  }
   /* A custom workout replaces the day's list for this session only. Each entry is a copy, so its set count never changes the plan. */
   function isCustom() { return !!(draft.custom && draft.custom.length); }
   function customList() {
@@ -476,7 +493,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       return Object.assign({}, CAT[c.id], { sets: Math.max(1, Math.min(8, int(c.sets) || CAT[c.id].sets)) });
     });
   }
-  function activeList(dayId) { return isCustom() ? customList() : PLAN[dayId].ex.map(activeEx); }
+  function activeList(dayId) { return isCustom() ? customList() : PLAN[dayId].ex.map(function (s) { return todayEx(dayId, s); }); }
   function slotsFor(dayId) { return isCustom() ? customList() : PLAN[dayId].ex; }
   function cleanSwaps(dayId, sw) {
     var slots = PLAN[dayId].ex, out = {}, seen = {}, ok = true;
@@ -492,16 +509,17 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     return ok ? out : {};
   }
   function hasData(ex) {
-    return (draft.sets[ex.id] || []).some(function (s) { return int(s.r) > 0 || int(s.l) > 0; });
+    return (draft.sets[ex.id] || []).some(function (s) { return int(s.r) > 0 || int(s.l) > 0; }) || roundReps(draft.rounds[ex.id]) > 0;
   }
 
   /* ---------- draft ---------- */
+  function roundReps(o) { return o && o.d ? MINI.reduce(function (t, n, i) { return t + (o.d[i] ? n : 0); }, 0) : 0; }
   function blankSets(ex) {
     var a = [];
     for (var i = 0; i < ex.sets + (ex.drop ? 1 : 0); i++) a.push({ w: "", r: "", l: "" });
     return a;
   }
-  function newDraft() { return { sets: {}, warm: {}, swap: {}, knee: "", custom: null }; }
+  function newDraft() { return { sets: {}, warm: {}, swap: {}, rounds: {}, knee: "", custom: null }; }
   function ensureEx(ex) {
     var want = ex.sets + (ex.drop ? 1 : 0);
     if (!draft.sets[ex.id] || !draft.sets[ex.id].length) draft.sets[ex.id] = blankSets(ex);
@@ -510,6 +528,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       while (rows.length > want && !(rows[rows.length - 1].w || rows[rows.length - 1].r || rows[rows.length - 1].l)) rows.pop();
       while (rows.length < want) rows.push({ w: "", r: "", l: "" });
     }
+    if (ex.r37 && !draft.rounds[ex.id]) draft.rounds[ex.id] = { w: "", d: [0, 0, 0, 0, 0] };
     if (ex.warm && !draft.warm[ex.id]) draft.warm[ex.id] = { w: "", r: "", l: "" };
   }
   function loadDraft() {
@@ -519,6 +538,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var raw = lsGet("splitlog.draft." + id);
     if (raw) { try { var p = JSON.parse(raw); if (p && p.sets) draft = p; } catch (e) {} }
     if (!draft.warm) draft.warm = {};
+    if (!draft.rounds) draft.rounds = {};
     draft.swap = cleanSwaps(id, draft.swap);
     if (!Array.isArray(draft.custom)) draft.custom = null;
     else draft.custom = draft.custom.filter(function (c) { return c && CAT[c.id]; });
@@ -548,7 +568,8 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   function markStart() {
     function filled(s) { return !!(s && (s.w || s.r || s.l)); }
     var any = Object.keys(draft.sets).some(function (k) { return draft.sets[k].some(filled); }) ||
-      Object.keys(draft.warm).some(function (k) { return filled(draft.warm[k]); });
+      Object.keys(draft.warm).some(function (k) { return filled(draft.warm[k]); }) ||
+      Object.keys(draft.rounds).some(function (k) { return draft.rounds[k].w || roundReps(draft.rounds[k]); });
     if (!any) { delete draft.startedAt; return; }
     if (!draft.startedAt || Date.now() - draft.startedAt > STALE) draft.startedAt = Date.now();
   }
@@ -736,11 +757,45 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   }
 
   /* ---------- history and suggestions ---------- */
+  /* A 3/7 round is stored as two sets of half its reps, so the Body page counts it as 2 sets.
+     q marks them: all the reps of the round on the first one, 0 on the second. */
+  function normalOf(s, id) { return ((s.sets && s.sets[id]) || []).filter(function (x) { return x.q == null; }); }
+  function roundOf(s, id) { return ((s.sets && s.sets[id]) || []).filter(function (x) { return x.q > 0; })[0] || null; }
+  function prevW(ex, W, unit) {
+    var step = stepOf(ex) || 0;
+    if (ex.load === "stack") return Math.max(5, W - 5);
+    for (var m = 1; m <= 8; m++) { var p = snapW(ex, W - step * m, unit); if (p > 0 && p < W - 0.01) return p; }
+    return W;
+  }
+  /* Weight for the round. First time: your usual weight, or one step less if you got under 10 reps with it.
+     After that: all 25 reps two sessions in a row = go up, stopped before the 6 = go down, else stay. */
+  function suggestRound(dayId, ex) {
+    var unit = unitOf(ex), toSide = ex.two ? sideK(ex.two, "side") : 1;
+    function wOf(x) { return toUnit((x.w || 0) * toSide, x.u || "kg", unit); }
+    function out(W, note) { return W > 0 ? { pw: fmtW(W * showK(ex)), text: "3/7 round: " + sayW(ex, W, unit), note: note, pl: ex.load === "plates" ? comboText(comboFor(ex, W, unit)) : "" } : null; }
+    var rs = sessions.map(function (s) { return roundOf(s, ex.id); }).filter(Boolean), W;
+    if (rs.length) {
+      W = snapW(ex, wOf(rs[0]), unit);
+      if (rs[0].q < 18) return out(prevW(ex, W, unit), "You stopped before the 6 last time, so go lighter.");
+      if (rs[0].q < MINI_ALL) return out(W, "Same weight until you finish all 25 reps.");
+      if (rs[1] && rs[1].q >= MINI_ALL && wOf(rs[1]) >= wOf(rs[0]) - 0.01) return out(nextW(ex, W, unit, stepOf(ex)), "All 25 reps done two sessions in a row. Go up one step.");
+      return out(W, "All 25 done. Do it once more, then go up.");
+    }
+    var f = lastFor(dayId, ex);
+    if (!f) return null;
+    W = 0;
+    normalOf(f.s, ex.id).forEach(function (x) { W = Math.max(W, wOf(x)); });
+    var best = 0;
+    normalOf(f.s, ex.id).forEach(function (x) { if (wOf(x) === W) best = Math.max(best, x.r || 0); });
+    W = snapW(ex, W, unit);
+    return best >= 10 ? out(W, "Your usual weight. You did " + best + " reps with it, so it fits.")
+      : out(prevW(ex, W, unit), "One step under your usual weight, because you got only " + best + " reps with it.");
+  }
   function lastFor(dayId, ex) {
     var any = null;
     for (var i = 0; i < sessions.length; i++) {
       var s = sessions[i];
-      if (!(s.sets && s.sets[ex.id] && s.sets[ex.id].length)) continue;
+      if (!normalOf(s, ex.id).length) continue;
       if (s.dayId === dayId || ex.shared) return { s: s, cross: false };
       if (!any) any = s;
     }
@@ -761,7 +816,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   function suggestRaw(dayId, ex) {
     var f = lastFor(dayId, ex);
     if (!f) return null;
-    var s = f.s, arr = s.sets[ex.id], unit = unitOf(ex);
+    var s = f.s, arr = normalOf(s, ex.id), unit = unitOf(ex);
     /* two-sided lifts: work in one-side weight, so every suggestion can really be loaded evenly */
     var toSide = ex.two ? sideK(ex.two, "side") : 1, show = showK(ex);
     function wOf(x) { return toUnit((x.w || 0) * toSide, x.u || "kg", unit); }
@@ -827,13 +882,18 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     return s.w ? fmtW(toUnit(s.w * (ex.two ? sideK(ex.two, sideOf(ex)) : 1), from, to)) + to : "BW";
   }
   function setsText(ex, arr, unit) {
-    return arr.map(function (s) {
+    return arr.filter(function (s) { return s.q !== 0; }).map(function (s) {
+      if (s.q) return wtxt(ex, s, unit) + " 3/7 round (" + s.q + " reps)";
       if (ex.perLeg) return wtxt(ex, s, unit) + " R" + s.r + "/L" + s.l + (ex.timed ? "s" : "");
       return wtxt(ex, s, unit) + "×" + s.r + (ex.timed ? "s" : "");
     }).join("   ");
   }
   function hintFor(dayId, ex) {
     var f = lastFor(dayId, ex);
+    if (ex.r37) {   /* newest session with a round, if it is newer than the last normal sets */
+      var rs = sessions.filter(function (s) { return roundOf(s, ex.id); })[0];
+      if (rs && (!f || !ex.sets || rs.ts > f.s.ts)) f = { s: rs, cross: rs.dayId !== dayId };
+    }
     if (!f) return { text: ex.warm && ex.knee ? "First session: use about 70% of your old weight." : "No earlier record yet.", sg: null };
     var s = f.s;
     var when = new Date(s.ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -842,11 +902,11 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var other = s.sets[ex.id].filter(function (x) { return x.w && (x.u || "kg") !== unit; })[0];
     if (other) when += ", converted from " + (other.u || "kg");
     if (ex.two) when += sideOf(ex) === "side" ? ", one side" : ", full weight";
-    return { text: "Last (" + when + "): " + setsText(ex, s.sets[ex.id], unit), sg: suggest(dayId, ex) };
+    return { text: "Last (" + when + "): " + setsText(ex, s.sets[ex.id], unit), sg: ex.sets ? suggest(dayId, ex) : null };
   }
   function defFor(day, id) {
     var hit = day && day.ex.filter(function (e) { return e.id === id; })[0];
-    return hit || CAT[id] || { id: id, name: RETIRED[id] || id };
+    return hit || CAT[id] || { id: id, name: RETIRED[id] || id, timed: id === "deadhang" };
   }
   function volume(setsObj, dayId) {
     var total = 0;
@@ -855,7 +915,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       var ex = defFor(day, exId);
       if (ex.timed) return;
       setsObj[exId].forEach(function (s) {
-        total += (s.w || 0) * (ex.two ? 2 : 1) * (s.u === "lb" ? LB : 1) * ((s.r || 0) + (ex.perLeg ? (s.l || 0) : 0));
+        total += (s.w || 0) * (ex.two ? 2 : 1) * (s.u === "lb" ? LB : 1) * ((s.q != null ? s.q : s.r || 0) + (ex.perLeg ? (s.l || 0) : 0));
       });
     });
     return total;
@@ -868,6 +928,8 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         var r = int(s.r), l = ex.perLeg ? int(s.l) : 0;
         if (r > 0 || l > 0) { n++; if (!ex.timed) vol += num(s.w) * storeK(s, ex) * (ex.two ? 2 : 1) * ((s.u || nativeUnit(ex)) === "lb" ? LB : 1) * (r + l); }
       });
+      var o = ex.r37 && draft.rounds[ex.id], q = roundReps(o);
+      if (q) { n += 2; vol += num(o.w) * storeK(o, ex) * (ex.two ? 2 : 1) * ((o.u || nativeUnit(ex)) === "lb" ? LB : 1) * q; }
     });
     return { n: n, vol: vol };
   }
@@ -911,7 +973,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var prev = activeEx(slot);
     var had = hasData(prev);
     if (t === slot.id) delete draft.swap[slot.id]; else draft.swap[slot.id] = t;
-    ensureEx(activeEx(slot));
+    ensureEx(todayEx(dayId, slot));
     swapOpen[dayId + ":" + slot.id] = false;
     persistDraft();
     renderCard(dayId, slot);
@@ -1016,8 +1078,10 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   }
 
   function exCard(dayId, slot) {
-    var ex = activeEx(slot);
-    var swapped = ex !== slot;
+    var ex = todayEx(dayId, slot);
+    var swapped = activeEx(slot) !== slot;
+    var def37 = r37Def(dayId, slot);
+    var rnd = ex.r37 ? draft.rounds[ex.id] : null;
     var key = dayId + ":" + slot.id;
     var cols = ex.perLeg ? 3 : 2;
     var sets = draft.sets[ex.id];
@@ -1117,6 +1181,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       var sg = cur.sg;
       if (kind === "w") return sg && sg.pw ? sg.pw : unit;
       if (kind === "r") return sg ? sg.pr : ex.lo + "-" + ex.hi;
+      if (kind === "rw") { var rs = suggestRound(dayId, ex); return rs ? rs.pw : unit; }
       if (kind === "warm") return warmPh(dayId, ex);
       return "";
     }
@@ -1168,8 +1233,54 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         return h("button", { type: "button", "aria-pressed": u === unit ? "true" : "false", onclick: function () { setUnit(u); } }, u);
       }));
     }
+    /* --- 3/7 round: one weight and five boxes to tap --- */
+    var rbox = rnd ? h("div", { "class": "r37" }) : null;
+    var restEl = rnd ? h("p", { "class": "rest", role: "status" }) : null;
+    var restT = null;
+    function restSay() {
+      var q = roundReps(rnd);
+      restEl.textContent = !q ? "Tap each box when you finish it." : q === MINI_ALL ? "Round done. 25 reps." : q + " of 25 reps. Leave a box empty if you could not finish it.";
+    }
+    function rest() {
+      clearInterval(restT); restSay();
+      if (!rnd.d.some(Boolean) || rnd.d[4]) return;
+      var end = Date.now() + MINI_REST * 1000, next = MINI[rnd.d.lastIndexOf(1) + 1];
+      function tick() {
+        var left = Math.ceil((end - Date.now()) / 1000);
+        restEl.textContent = left > 0 ? "Rest " + left + " s, then " + next + " reps" : "Go: " + next + " reps";
+        if (left <= 0 || !restEl.isConnected) clearInterval(restT);
+      }
+      restT = setInterval(tick, 250);
+      tick();
+    }
+    function buildRound() {
+      if (!rnd) return;
+      var base = "in-" + dayId + "-" + ex.id + "-r37";
+      var row = h("div", { "class": "row" }, field(rnd, "w", phFor("rw"), "rw", "decimal", base, ex.name + ", 3/7 round, " + unit));
+      MINI.forEach(function (n, i) {
+        row.append(h("button", { "class": "mini", type: "button", "aria-pressed": rnd.d[i] ? "true" : "false", "aria-label": n + " reps done", onclick: function (e) {
+          rnd.d[i] = rnd.d[i] ? 0 : 1;
+          e.currentTarget.setAttribute("aria-pressed", rnd.d[i] ? "true" : "false");
+          if (rnd.d[i] && !rnd.w) {   /* no weight typed: use the suggested one */
+            var sg = suggestRound(dayId, ex);
+            if (sg) { rnd.w = sg.pw; rnd.u = unit; if (ex.two) rnd.b = side; row.querySelector("input").value = sg.pw; }
+            else toast("Type the weight for the round too.");
+          }
+          markStart(); persistDraft(); renderTally();
+          if (rnd.d[i]) rest(); else { clearInterval(restT); restSay(); }
+        } }, String(n)));
+      });
+      rbox.replaceChildren(h("span", { "class": "colhead", style: "text-align:left", text: "3/7 round · weight in " + unit + (ex.two ? (side === "side" ? ", one side" : ", full") : "") + ", then reps" }), row, restEl);
+    }
+    function set37(on) {
+      setPref("r37-" + dayId + "-" + slot.id, { on: on }).catch(function () {});
+      ensureEx(todayEx(dayId, slot)); persistDraft(); renderCard(dayId, slot); renderTally();
+      toast(on ? "3/7 round on for this exercise." : "Back to normal sets.");
+    }
     function build() {
       grid.replaceChildren();
+      grid.hidden = !sets.length && !wu;
+      buildRound();
       var head = [h("span"), ex.load === "stack" ? h("span", { "class": "colhead", text: "kg" }) : unitSwitch(),
         h("span", { "class": "colhead", text: ex.perLeg ? repWord + " R" : repWord })];
       if (ex.perLeg) head.push(h("span", { "class": "colhead", text: repWord + " L" }));
@@ -1197,6 +1308,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         row.forEach(function (c) { grid.append(c); });
       });
     }
+    if (rnd) restSay();
     build();
     renderPlog();
     renderSide();
@@ -1204,16 +1316,17 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
 
     var addDd = h("dd");
     function addText() {
+      if (!ex.sets) return;
       if (ex.load === "db") {
         var sg = cur.sg, f = lastFor(dayId, ex), base = 0;
-        if (sg && f) f.s.sets[ex.id].forEach(function (x) { base = Math.max(base, toUnit(x.w || 0, x.u || "kg", unit)); });
+        if (sg && f) normalOf(f.s, ex.id).forEach(function (x) { base = Math.max(base, toUnit(x.w || 0, x.u || "kg", unit)); });
         base = snapW(ex, base, unit);
         if (base && nextW(ex, base, unit) <= base) { addDd.textContent = "Heaviest dumbbell reached. Add reps up to 20."; return; }
         addDd.textContent = base ? "From " + fmtW(base) + " to " + fmtW(nextW(ex, base, unit)) + " " + unit + " when you hit " + dbGoal(ex, base, unit) + " reps on all " + ex.sets + " sets"
           : "Next dumbbell size, after extra reps. The number shows once you log a session.";
         return;
       }
-      addDd.textContent = upText(ex) + " when you hit " + ex.hi + (ex.timed ? " s" : " reps") + " on all " + ex.sets + " sets";
+      addDd.textContent = upText(ex) + " when you hit " + ex.hi + (ex.timed ? " s" : " reps") + (ex.sets === 1 ? " on your normal set" : " on all " + ex.sets + " sets");
     }
     var setup = setupBlock(ex);
     var hintEl = h("p", { "class": "hint" });
@@ -1237,15 +1350,24 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         if (sg.pl) tryEl.append(h("span", { "class": "why", text: "Plates" + (ex.two ? " on each side" : "") + ": " + sg.pl }));
         if (sg.note) tryEl.append(h("span", { "class": "why", text: sg.note }));
       }
-      grid.querySelectorAll("input[data-ph]").forEach(function (i) { i.placeholder = phFor(i.getAttribute("data-ph")); });
+      var rg = rnd && suggestRound(dayId, ex);
+      if (rnd) {
+        tryEl.hidden = false;
+        if (!sg) tryEl.className = "try";
+        tryEl.append(h("b", { style: sg ? "display:block;margin-top:6px" : null, text: rg ? rg.text : "3/7 round: pick a weight you can lift 10-12 times" }));
+        if (rg && rg.pl) tryEl.append(h("span", { "class": "why", text: "Plates" + (ex.two ? " on each side" : "") + ": " + rg.pl }));
+        if (rg) tryEl.append(h("span", { "class": "why", text: rg.note }));
+      }
+      article.querySelectorAll("input[data-ph]").forEach(function (i) { i.placeholder = phFor(i.getAttribute("data-ph")); });
     }
 
     var planRows = [];
     if (ex.warm) planRows.push(h("dt", { text: "Warm-up" }), h("dd", { text: (ex.warm.bw ? "Bodyweight" : (ex.warm.label || ex.warm.pct + "% of your working weight")) + ", " + ex.warm.r + " reps" + (ex.perLeg ? " per leg" : "") }));
     if (ex.drop) planRows.push(h("dt", { text: "Drop set" }), h("dd", { text: "Right after set 3, cut the weight by about 20-25% and go to failure with no rest. Log it in row D. It does not count toward adding weight." }));
-    if (ex.partial) planRows.push(h("dt", { text: "Range" }), h("dd", { text: "Bottom half only. If it ever feels too easy, add weight by the same rule." }));
+    if (ex.partial) planRows.push(h("dt", { text: "Range" }), h("dd", { text: "Bottom half only, every set. If it ever feels too easy, add weight by the same rule." }));
     if (ex.load === "stack") planRows.push(h("dt", { text: "Stack" }), h("dd", { text: "kg only, 5 kg steps. Suggestions snap to the stack." }));
-    planRows.push(h("dt", { text: "Add" }), addDd);
+    if (rnd) planRows.push(h("dt", { text: "3/7 round" }), h("dd", { text: (ex.sets ? "After your " + ex.sets + (ex.sets === 1 ? " normal set" : " normal sets") + ": " : "") + "3, 4, 5, 6, then 7 reps with the same weight. Rest 15 seconds between them. Go up one step after all 25 reps in 2 sessions in a row." }));
+    if (ex.sets) planRows.push(h("dt", { text: rnd ? "Add (sets)" : "Add" }), addDd);
 
     var isOpen = !!swapOpen[key] && !isCustom();
     var ci = isCustom() ? draft.custom.findIndex(function (c) { return c.id === slot.id; }) : -1;
@@ -1263,6 +1385,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       ci >= 0 ? null : h("button", { "class": "addset", type: "button", "aria-expanded": isOpen ? "true" : "false", onclick: function () {
         swapOpen[key] = !swapOpen[key]; renderCard(dayId, slot);
       } }, "Swap exercise"),
+      def37 ? h("button", { "class": "addset", type: "button", onclick: function () { set37(!rnd); } }, rnd ? "Use normal sets" : "Use 3/7 round") : null,
       swapped ? h("button", { "class": "addset", type: "button", onclick: function () { doSwap(dayId, slot, slot.id); } }, "Undo swap") : null
     );
     var box = null;
@@ -1277,7 +1400,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     var article = h("article", { "class": "ex", "data-slot": slot.id },
       h("div", { "class": "exhead" },
         h("h3", { text: ex.name }),
-        h("span", { "class": "target", text: ex.sets + (ex.drop ? " + drop" : "") + " × " + ex.lo + "-" + ex.hi + (ex.timed ? " s" : "") + (ex.perLeg ? " /" + (ex.perWord || "leg") : "") })
+        h("span", { "class": "target", text: rnd && !ex.sets ? "3/7 round" : ex.sets + (ex.drop ? " + drop" : "") + " × " + ex.lo + "-" + ex.hi + (ex.timed ? " s" : "") + (ex.perLeg ? " /" + (ex.perWord || "leg") : "") + (rnd && ex.sets ? " + 3/7" : "") })
       ),
       swapped ? h("p", { "class": "swapnote", text: "Swapped in for " + slot.name + ". Resets when you save." }) : null,
       ex.cue ? h("p", { "class": "cue", text: ex.cue }) : null,
@@ -1288,6 +1411,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       sideBox,
       tray,
       grid,
+      rbox,
       plog,
       bar,
       box
@@ -1534,6 +1658,8 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         return o;
       }
       (draft.sets[ex.id] || []).forEach(function (s) { var o = mk(s); if (o) arr.push(o); });
+      var rd = ex.r37 && draft.rounds[ex.id], q = roundReps(rd);
+      if (q) [q, 0].forEach(function (v) { var o = mk({ w: rd.w, u: rd.u, b: rd.b, r: Math.floor(q / 2) }); if (o) { o.q = v; arr.push(o); } });
       if (arr.length) { out[ex.id] = arr; n += arr.length; }
       var wo = ex.warm && draft.warm && draft.warm[ex.id] ? mk(draft.warm[ex.id]) : null;
       if (wo) warmOut[ex.id] = wo;
