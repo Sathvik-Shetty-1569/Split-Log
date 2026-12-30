@@ -180,6 +180,30 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
 .sidebox{display:flex;flex-direction:column;gap:6px}
 .sidebox .unit button{height:44px;font-size:15px;font-weight:700}
 .sidebox .unit button[aria-pressed="true"]{font-weight:800}
+/* timers: a rest line between sets, and the bottom bar becomes the clock while one runs */
+.rl{grid-column:1/-1;position:relative;height:28px;margin:-3px 0;padding:0;border:0;background:none;color:var(--muted);font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;touch-action:manipulation;isolation:isolate}
+.rl::before,.rl::after{content:"";flex:1;border-top:2px dotted var(--muted);opacity:.6}
+.rl.done{color:var(--fg)}.rl.done::before,.rl.done::after{border-top:2px solid var(--fg);opacity:1}
+.rl.run{background:linear-gradient(to right,var(--fg) var(--p),var(--surface-2) var(--p));justify-content:center}
+.rl.run::before,.rl.run::after{display:none}
+.rl.run span{color:#fff;mix-blend-mode:difference;font-size:15px;font-weight:850}
+.rl.over{background:#e4002b;color:#fff}.rl.over span{mix-blend-mode:normal}
+.rl.none::before,.rl.none::after{border-color:transparent}
+.r37 .rl{margin:0}
+.play{height:44px;width:100%;padding:0;border:0;background:none;color:var(--fg);font-weight:850;font-size:15px;display:flex;align-items:center;gap:3px;touch-action:manipulation}
+.play::after{content:"";border-left:11px solid #e4002b;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.play.ok::after{display:none}
+.tbar{max-width:680px;margin:0 auto;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;color:#fff;mix-blend-mode:difference}
+.tbar .l{min-width:0;display:flex;align-items:center;gap:12px}
+.tbar .t{font-weight:900;font-stretch:115%;font-size:42px;line-height:1}
+.tbar .n{font-size:13px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tbar .b{display:flex;flex:none}
+.tbar button{border:0;background:none;color:inherit;font-weight:850;font-size:16px;min-width:44px;height:46px;padding:0 6px;touch-action:manipulation}
+.tbar .bell{color:inherit;width:40px;height:46px;display:grid;place-items:center;touch-action:manipulation}
+.savebar.go .bell{display:none}
+.tfill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--fg)}
+.tmark{position:absolute;top:0;bottom:0;width:4px;background:#e4002b}
+.savebar.go{background:#e4002b}.savebar.go .tbar{mix-blend-mode:normal}
 /* 3/7 round */
 .r37{display:flex;flex-direction:column;gap:6px;border-top:2px dashed var(--fg);padding-top:10px}
 .r37 .row{display:grid;grid-template-columns:84px repeat(5,minmax(0,1fr));gap:6px}
@@ -227,6 +251,8 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   </section>
 </div>
 <div class="savebar" id="savebar">
+  <div class="tfill" id="tfill" hidden></div><div class="tmark" id="tmark" hidden></div>
+  <div class="tbar" id="tbar" role="group" aria-label="Timer" hidden></div>
   <div class="in">
     <div class="tally" id="tally"></div>
     <button class="btn" id="savebtn" type="button">Save session</button>
@@ -360,6 +386,41 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       if (TWO[ex.id]) ex.two = TWO[ex.id];
     });
   });
+
+  /* ---------- how long to rest ---------- */
+  /* BETWEEN SETS, in seconds. The same muscle works again, so this rest is always needed.
+     150 = big leg lifts: whole body tired, breath and form must recover.   120 = lifts that use several muscles.
+     90 = one bigger muscle, or arms.   75 = small muscles that do not leave you breathless.   60 = abs and side plank.
+     -15 and +15 during a rest change it and are remembered. */
+  var REST_STD = 90;
+  var REST = { hack: 150, legpress: 150, rdl: 150, split: 120,
+    bench: 120, incline: 120, shpress: 120, dips: 120, pullup: 120, pulldown: 120, row: 120, rowB: 120,
+    lateral: 75, reardelt: 75, forearm: 75, revwrist: 75, calfstand: 75, calfpress: 75,
+    coremachine: 60, kneeraise: 60, sideplank: 60 };
+  /* AFTER THE LAST SET it depends on the next exercise. Main muscle first, then helpers. */
+  var USES = { bench: ["chest", "tri", "fdelt"], incline: ["chest", "tri", "fdelt"], pecdeck: ["chest"], dips: ["chest", "tri", "fdelt"],
+    shpress: ["fdelt", "sdelt", "tri"], lateral: ["sdelt"], reardelt: ["rdelt", "upback"],
+    pulldown: ["lats", "bi", "upback"], pullup: ["lats", "bi", "upback"], row: ["upback", "lats", "bi"], rowB: ["upback", "lats", "bi", "rdelt"],
+    preacher: ["bi"], hammer: ["bi", "wristtop"], cablecurl: ["bi"], ohtri: ["tri"], ohtriB: ["tri"],
+    forearm: ["wristinner"], revwrist: ["wristtop"], coremachine: ["abs"], kneeraise: ["abs"], sideplank: ["abs"],
+    hack: ["quads", "glutes"], split: ["quads", "glutes"], legpress: ["quads", "glutes"], legext: ["quads"], wallsit: ["quads"],
+    hamcurl: ["hams"], rdl: ["hams", "glutes", "lowback"], backext: ["lowback", "glutes", "hams"], calfstand: ["calves"], calfpress: ["calves"] };
+  var BIGLEG = { hack: 1, legpress: 1, rdl: 1, split: 1 };
+  /* Pairs decided by hand. hamcurl>split: you find split squats very hard, so start them fresh. */
+  var PAIR = { "hamcurl>split": 120, "incline>shpress": 120, "rowB>reardelt": 90 };
+  function restNext(ex, nx) {
+    var p = prefs["rest-" + ex.id + "--" + nx.id];
+    if (p && p.s) return p.s;
+    if (PAIR[ex.id + ">" + nx.id]) return PAIR[ex.id + ">" + nx.id];
+    var a = USES[ex.id] || [], b = USES[nx.id] || [];
+    if (a[0] && a[0] === b[0]) return restOf(ex);                      /* same main muscle: rest like between sets */
+    if (BIGLEG[ex.id]) return BIGLEG[nx.id] ? restOf(ex) : 90;         /* other muscle, but get your breath back */
+    var into = a.indexOf(b[0]) >= 0, from = b.indexOf(a[0]) >= 0;
+    if (into && from) return restOf(ex);
+    return into || from ? 90 : 0;                                      /* partly tired: 90. Fresh muscle: no rest */
+  }
+  var WARM_REST = 60;   /* after a half-weight warm-up: time to load the plates. Bodyweight split squats need none. */
+  var READY = 5;   /* seconds to get into position before a hold starts counting */
 
   /* 3/7 round: 3, 4, 5, 6, 7 reps with one weight and 15 s rest between. It replaces the last sets of an exercise.
      normal = normal sets kept before the round, on = used by default. The button on the card switches it. */
@@ -944,6 +1005,186 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     toastTimer = setTimeout(function () { t.hidden = true; }, isErr ? 5000 : 2600);
   }
 
+  /* ---------- timers: rest (counts down) and hold (counts up) ---------- */
+  /* timer = { kind: "rest", end, len, name, k, pk } (k = its rest line, pk = where -15/+15 is remembered) or { kind: "hold", start, ex, day, lo, hi, name }. Times are clock times, so a locked screen never makes them wrong. */
+  var TKEY = "splitlog.timer", timer = null, timerT = null, AC = null, lock = null;
+  function mmss(n) { n = Math.max(0, n); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); }
+  function restOf(ex) { var p = prefs["rest-" + ex.id]; return p && p.s ? p.s : REST[ex.id] || REST_STD; }
+  /* A sound can only be unlocked by a tap, so this runs when you start a timer. "ambient" keeps your music playing. */
+  function audioOn() {
+    if (lsGet("goaltracker.sound") === "off") { AC = null; return; }
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "ambient";
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state !== "running") AC.resume();
+    } catch (e) { AC = null; }
+  }
+  function beep(n, f) {
+    try { if (navigator.vibrate) navigator.vibrate(n > 1 ? [200, 100, 200] : 120); } catch (e) {}
+    if (!AC) return;
+    try {
+      for (var i = 0; i < n; i++) {
+        var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * 0.25;
+        o.type = "square"; o.frequency.value = f || 880;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.2);
+      }
+    } catch (e) {}
+  }
+  function keepAwake() {
+    if (!timer || lock || !navigator.wakeLock || document.visibilityState !== "visible") return;
+    lock = "asking";
+    navigator.wakeLock.request("screen").then(function (l) {
+      if (!timer) { lock = null; l.release(); return; }
+      lock = l; l.addEventListener("release", function () { if (lock === l) lock = null; });
+    }).catch(function () { lock = null; });
+  }
+  function setTimer(t) {
+    timer = t;
+    clearInterval(timerT);
+    if (t && t.kind === "rest") lsSet(TKEY, JSON.stringify(t)); else lsDel(TKEY);
+    if (t) { timerT = setInterval(tickTimer, 200); keepAwake(); }
+    else if (lock && lock.release) { lock.release(); lock = null; }
+    paintTimer();
+  }
+  function startRest(sec, name, k, pk) { audioOn(); setTimer({ kind: "rest", end: Date.now() + sec * 1000, len: sec, base: sec, name: name, k: k || "", pk: pk || "" }); }
+  /* i = index of the set just finished, "w" = warm-up, "r" = 3/7 round */
+  function lineKey(ex, i) { return curId() + "|" + ex.id + "|" + i; }
+  function lineObj(ex, i) { return i === "w" ? draft.warm[ex.id] : i === "r" ? draft.rounds[ex.id] : draft.sets[ex.id][i]; }
+  /* What comes after this set and how long to rest first: { nx: its name, s: seconds (0 = go straight on), pk }. null = nothing left today. */
+  function restInfo(ex, i) {
+    var n = (draft.sets[ex.id] || []).length, own = { s: restOf(ex), pk: "rest-" + ex.id };
+    if (i === "w") return n ? { nx: "set 1", s: ex.id === "split" ? 0 : WARM_REST, pk: "" } : null;
+    if (i !== "r" && i + 1 < n) return Object.assign(own, { nx: "set " + (i + 2) });
+    if (i !== "r" && ex.r37) return Object.assign(own, { nx: "3/7 round" });
+    var list = activeList(curId()), at = list.findIndex(function (e) { return e.id === ex.id; }), nx = at >= 0 && list[at + 1];
+    return nx ? { nx: nx.name.replace(/ \(.*\)$/, ""), s: restNext(ex, nx), pk: "rest-" + ex.id + "--" + nx.id } : null;
+  }
+  function restAfter(ex, i) {
+    var f = restInfo(ex, i);
+    if (!f || !f.s) { if (timer && timer.kind === "rest") setTimer(null); return; }
+    lineObj(ex, i).z = 1; persistDraft();
+    startRest(f.s, f.nx, lineKey(ex, i), f.pk);
+  }
+  function restLine(ex, i) {
+    if (!restInfo(ex, i)) return null;
+    var k = lineKey(ex, i), el = h("button", { "class": "rl", type: "button", "data-k": k, onclick: function () {
+      if (timer && timer.k === k) setTimer(null); else restAfter(ex, i);
+    } }, h("span"));
+    el._info = function () { return restInfo(ex, i); };   /* asked again on every paint, because a swap changes what comes next */
+    el._obj = function () { return lineObj(ex, i); };
+    return el;
+  }
+  function paintLines() {
+    document.querySelectorAll(".rl").forEach(function (el) {
+      var k = el.getAttribute("data-k"), on = timer && timer.k === k, cls = "rl", txt;
+      if (on) {
+        var ms = timer.end - Date.now(), left = Math.ceil(ms / 1000);
+        cls += left > 0 ? " run" : " run over"; txt = left > 0 ? mmss(left) : "Go +" + mmss(-left);
+        el.style.setProperty("--p", Math.max(0, Math.min(100, ms / timer.len / 10)) + "%");
+      } else {
+        var f = el._info(), o = el._obj();
+        if (!f) return;
+        if (!f.s) { cls += " none"; txt = "no rest, go to " + f.nx; }
+        else if (o && o.z) { cls += " done"; txt = "rested"; }
+        else txt = "rest " + mmss(f.s);
+        el.disabled = !f.s;
+      }
+      if (el.className !== cls) el.className = cls;
+      if (el.firstChild.textContent !== txt) { el.firstChild.textContent = txt; el.setAttribute("aria-label", on ? "Stop rest, " + txt : el.disabled ? txt : "Start " + txt); }
+    });
+  }
+  /* A web page stops running when you open another app, so it cannot count or notify by itself there.
+     The bell hands the seconds left to an iPhone shortcut called "Rest Timer", which starts the phone's own timer. */
+  var IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  function phoneUrl() { return "shortcuts://run-shortcut?name=Rest%20Timer&input=text&text=" + Math.max(1, Math.ceil((timer.end - Date.now()) / 1000)); }
+  function bell() {
+    if (!IPHONE) return null;
+    var a = h("a", { "class": "bell", href: phoneUrl(), target: "_top", "aria-label": "Run this rest on the iPhone timer", onclick: function (e) {
+      if (!timer || timer.end <= Date.now()) { e.preventDefault(); return; }
+      a.href = phoneUrl();   /* exact seconds left at the moment you tap */
+    } });
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 17V10a6 6 0 0 1 12 0v7M3.5 17h17M10 21h4"/></svg>';
+    return a;
+  }
+  function paintTimer() {
+    var el = $("#tbar"), hold = timer && timer.kind === "hold";
+    el.hidden = $("#tfill").hidden = !timer;
+    $("#tmark").hidden = !hold;
+    $("#savebar").hidden = tab !== "log" && !timer;
+    $("#savebar .in").hidden = tab !== "log" || !!timer;
+    if (!timer) { el.replaceChildren(); $("#savebar").classList.remove("go"); paintLines(); return; }
+    if (hold) $("#tmark").style.left = timer.lo / timer.hi * 100 + "%";
+    function b(text, label, fn) { return h("button", { type: "button", "aria-label": label, onclick: fn }, text); }
+    function shift(d) { return function () {
+      timer.end = Math.max(timer.end, d > 0 ? Date.now() : 0) + d * 1000; timer.len = Math.max(15, timer.len + d);
+      if (timer.end > Date.now()) timer.rang = false;
+      timer.base = Math.max(15, Math.min(600, timer.base + d));
+      if (timer.pk) setPref(timer.pk, { s: timer.base }).catch(function () {});
+      setTimer(timer);
+    }; }
+    el.replaceChildren(
+      h("div", { "class": "l" }, h("span", { "class": "t", role: "timer" }), h("span", { "class": "n" })),
+      h("div", { "class": "b" }, !hold
+        ? [bell(), b("−15", "15 seconds less", shift(-15)), b("+15", "15 seconds more", shift(15)), b("Skip", "End this rest", function () { setTimer(null); })]
+        : [b("Cancel", "Cancel hold, save nothing", function () { setTimer(null); }), b("Stop", "Stop hold and save the seconds", endHold)]));
+    tickTimer();
+  }
+  function tickTimer() {
+    if (!timer) return;
+    paintLines();
+    var bar = $("#savebar"), fill = $("#tfill"), el = $("#tbar"), n = el.querySelector(".n"), t = el.querySelector(".t"), now = Date.now();
+    if (timer.kind === "rest") {
+      var left = Math.ceil((timer.end - now) / 1000);
+      if (left > 0) { n.textContent = "then " + timer.name; t.textContent = mmss(left); }
+      else {
+        if (!timer.rang) { timer.rang = true; lsSet(TKEY, JSON.stringify(timer)); if (now - timer.end < 3000) beep(3); }
+        if (left < -180) { setTimer(null); return; }
+        n.textContent = "Go: " + timer.name; t.textContent = "+" + mmss(-left);
+      }
+      bar.classList.toggle("go", left <= 0);
+      fill.style.width = Math.max(0, Math.min(100, (timer.end - now) / timer.len / 10)) + "%";
+      return;
+    }
+    bar.classList.remove("go");
+    fill.style.width = Math.max(0, Math.min(100, (now - timer.start) / timer.hi / 10)) + "%";
+    var sec = Math.floor((now - timer.start) / 1000);
+    if (now < timer.start) { n.textContent = "Get ready, " + timer.name; t.textContent = String(Math.ceil((timer.start - now) / 1000)); return; }
+    [[0, 1], [timer.lo, 2], [timer.hi, 3]].forEach(function (m, i) { if (sec >= m[0] && !(timer.done > i)) { timer.done = i + 1; beep(m[1]); } });
+    n.textContent = (sec >= timer.hi ? "Top reached, " : sec >= timer.lo ? "Target reached, " : "Hold to " + timer.lo + "-" + timer.hi + " s, ") + timer.name;
+    t.textContent = mmss(sec);
+  }
+  /* The next empty seconds box of a timed exercise: right side first, then left. */
+  function holdSlot(ex) {
+    var sets = draft.sets[ex.id] || [];
+    for (var i = 0; i < sets.length; i++) {
+      if (!int(sets[i].r)) return { i: i, k: "r", text: "set " + (i + 1) + (ex.perLeg ? ", right" : "") };
+      if (ex.perLeg && !int(sets[i].l)) return { i: i, k: "l", text: "set " + (i + 1) + ", left" };
+    }
+    return null;
+  }
+  function startHold(ex) {
+    var slot = holdSlot(ex);
+    if (!slot) return;
+    audioOn();
+    setTimer({ kind: "hold", start: Date.now() + READY * 1000, ex: ex.id, day: curId(), lo: ex.lo, hi: ex.hi, name: slot.text });
+  }
+  function endHold() {
+    var t = timer, sec = Math.floor((Date.now() - t.start) / 1000), slot = null, ex = null;
+    setTimer(null);
+    if (sec < 1) return;
+    slotsFor(t.day).forEach(function (s) { var e = todayEx(t.day, s); if (e.id === t.ex) { ex = e; slot = s; } });
+    var to = ex && holdSlot(ex);
+    if (!to) return;
+    draft.sets[ex.id][to.i][to.k] = String(sec);
+    markStart(); persistDraft(); renderCard(t.day, slot); renderTally();
+    toast(sec + " s saved in " + to.text + ".");
+    if (!ex.perLeg || to.k === "l") restAfter(ex, to.i);
+  }
+  function restoreTimer() {
+    try { var t = JSON.parse(lsGet(TKEY) || "null"); if (t && t.kind === "rest" && Date.now() - t.end < 180000) setTimer(t); else lsDel(TKEY); } catch (e) { lsDel(TKEY); }
+  }
+
   /* ---------- render: week + day ---------- */
   function renderWeek() {
     var wrap = $("#week");
@@ -1191,7 +1432,10 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
         placeholder: ph, value: key === "w" ? shownW(obj, ex) : obj[key], "aria-label": label,
         onfocus: function () { var ix = sets.indexOf(obj); if (key === "w" && ix >= 0) focusI = ix; },
         oninput: function (e) {
+          var was = obj[key];
           obj[key] = e.target.value;
+          /* reps typed = set finished: start its rest, unless you already did */
+          if (!was && int(obj[key]) > 0 && key === (ex.perLeg ? "l" : "r") && !obj.z) restAfter(ex, obj === wu ? "w" : sets.indexOf(obj));
           if (key === "w") { obj.u = unit; if (ex.two) obj.b = side; if (obj.p || ex.two) { obj.p = null; renderPlog(); } }
           markStart(); persistDraft(); renderTally();
         }
@@ -1236,22 +1480,14 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     /* --- 3/7 round: one weight and five boxes to tap --- */
     var rbox = rnd ? h("div", { "class": "r37" }) : null;
     var restEl = rnd ? h("p", { "class": "rest", role: "status" }) : null;
-    var restT = null;
     function restSay() {
       var q = roundReps(rnd);
       restEl.textContent = !q ? "Tap each box when you finish it." : q === MINI_ALL ? "Round done. 25 reps." : q + " of 25 reps. Leave a box empty if you could not finish it.";
     }
     function rest() {
-      clearInterval(restT); restSay();
-      if (!rnd.d.some(Boolean) || rnd.d[4]) return;
-      var end = Date.now() + MINI_REST * 1000, next = MINI[rnd.d.lastIndexOf(1) + 1];
-      function tick() {
-        var left = Math.ceil((end - Date.now()) / 1000);
-        restEl.textContent = left > 0 ? "Rest " + left + " s, then " + next + " reps" : "Go: " + next + " reps";
-        if (left <= 0 || !restEl.isConnected) clearInterval(restT);
-      }
-      restT = setInterval(tick, 250);
-      tick();
+      restSay();
+      var next = MINI[rnd.d.lastIndexOf(1) + 1];
+      if (next) startRest(MINI_REST, next + " reps"); else restAfter(ex, "r");
     }
     function buildRound() {
       if (!rnd) return;
@@ -1267,20 +1503,30 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
             else toast("Type the weight for the round too.");
           }
           markStart(); persistDraft(); renderTally();
-          if (rnd.d[i]) rest(); else { clearInterval(restT); restSay(); }
+          if (rnd.d[i]) rest(); else restSay();
         } }, String(n)));
       });
-      rbox.replaceChildren(h("span", { "class": "colhead", style: "text-align:left", text: "3/7 round · weight in " + unit + (ex.two ? (side === "side" ? ", one side" : ", full") : "") + ", then reps" }), row, restEl);
+      rbox.replaceChildren(h("span", { "class": "colhead", style: "text-align:left", text: "3/7 round · weight in " + unit + (ex.two ? (side === "side" ? ", one side" : ", full") : "") + ", then reps" }), row, restEl, restLine(ex, "r") || "");
     }
     function set37(on) {
       setPref("r37-" + dayId + "-" + slot.id, { on: on }).catch(function () {});
       ensureEx(todayEx(dayId, slot)); persistDraft(); renderCard(dayId, slot); renderTally();
       toast(on ? "3/7 round on for this exercise." : "Back to normal sets.");
     }
+    /* timed sets: the set number is the start button of the hold */
+    function playBtn(i) {
+      var s = sets[i], full = int(s.r) > 0 && (!ex.perLeg || int(s.l) > 0), hs = holdSlot(ex);
+      return h("button", { "class": "play" + (full ? " ok" : ""), type: "button", disabled: full, "aria-label": "Start hold, set " + (i + 1), onclick: function () {
+        hs = holdSlot(ex);
+        if (hs && hs.i !== i) toast("Starting " + hs.text + " first.");
+        startHold(ex);
+      } }, String(i + 1));
+    }
     function build() {
       grid.replaceChildren();
       grid.hidden = !sets.length && !wu;
       buildRound();
+      setTimeout(paintLines, 0);
       var head = [h("span"), ex.load === "stack" ? h("span", { "class": "colhead", text: "kg" }) : unitSwitch(),
         h("span", { "class": "colhead", text: ex.perLeg ? repWord + " R" : repWord })];
       if (ex.perLeg) head.push(h("span", { "class": "colhead", text: repWord + " L" }));
@@ -1293,19 +1539,21 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
           field(wu, "r", ex.warm.r, null, "numeric", wb + "-r", ex.name + ", warm-up, " + repWord, "warm")
         ];
         if (ex.perLeg) wrow.push(field(wu, "l", ex.warm.r, null, "numeric", wb + "-l", ex.name + ", warm-up, " + repWord + " left", "warm"));
-        wrow.forEach(function (c) { grid.append(c); });
+        wrow.push(restLine(ex, "w"));
+        wrow.forEach(function (c) { if (c) grid.append(c); });
       }
       sets.forEach(function (s, i) {
         var base = "in-" + dayId + "-" + ex.id + "-" + i;
         var isDrop = ex.drop && i >= ex.sets;
         var nm = ex.name + (isDrop ? ", drop set, " : ", set " + (i + 1) + ", ");
         var row = [
-          h("span", { "class": isDrop ? "setn w" : "setn", text: isDrop ? "D" : String(i + 1) }),
+          ex.timed ? playBtn(i) : h("span", { "class": isDrop ? "setn w" : "setn", text: isDrop ? "D" : String(i + 1) }),
           field(s, "w", phFor("w"), "w", "decimal", base + "-kg", nm + unit),
           field(s, "r", phFor("r"), "r", "numeric", base + "-reps", nm + repWord)
         ];
         if (ex.perLeg) row.push(field(s, "l", phFor("r"), "r", "numeric", base + "-repsL", nm + repWord + " left"));
-        row.forEach(function (c) { grid.append(c); });
+        row.push(restLine(ex, i));
+        row.forEach(function (c) { if (c) grid.append(c); });
       });
     }
     if (rnd) restSay();
@@ -1623,6 +1871,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
 
   /* ---------- navigation ---------- */
   function selectDay(i) {
+    if (timer && timer.kind === "hold") { setTimer(null); toast("Hold cancelled because you changed the day."); }
     flushDraft();
     builder = null;
     selected = i;
@@ -1637,7 +1886,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
     $("#tab-hist").setAttribute("aria-selected", t === "hist" ? "true" : "false");
     $("#view-log").hidden = t !== "log";
     $("#view-hist").hidden = t !== "hist";
-    $("#savebar").hidden = t !== "log";
+    paintTimer();
     if (t === "hist") renderHistory();
   }
 
@@ -1684,6 +1933,7 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
       loadDraft();
       renderDay();
       renderTally();
+      setTimer(null);
       toast("Session saved");
       open = {}; open[doc.id || ("s" + doc.ts)] = true;
       setTab("hist");
@@ -1767,6 +2017,9 @@ body{font-weight:500;font-variant-numeric:tabular-nums}
   renderDay();
   renderTally();
   renderHistory();
+  restoreTimer();
+  document.addEventListener("click", audioOn);   /* iPhone only allows sound after a tap */
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && timer) { tickTimer(); keepAwake(); } });
   initStore();
 })();
 </script>
