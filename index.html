@@ -135,6 +135,20 @@ textarea{width:100%;min-height:92px;border:0;border-radius:14px;background:var(-
 .mus{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 0;min-height:58px}
 .mus .nm{font-weight:700}.mus small{display:block;font-weight:500;font-size:14px;color:var(--mute)}.mus b{font:750 22px var(--num);text-align:right}
 .mus.on .nm{color:var(--pm-t)}
+/* luffy wallpapers */
+.lf{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;align-items:center}
+.lf .sw,.wl .sw{border-radius:5px;align-self:stretch;background:linear-gradient(var(--a) 50%,var(--b) 50%)}
+.lf b{display:block;font:750 20px/1.1 var(--num)}.lf small{display:block;color:var(--mute);font-size:14px;margin-top:3px}
+.lf a.btn,.wl a.btn{display:grid;place-items:center;text-decoration:none}
+#luffy.calmly{order:1}#v-goals .rows{order:1}
+.lfl{grid-column:2/-1;color:var(--ct);font-weight:700;font-size:14px;min-height:32px;display:flex;align-items:center}
+.wl{display:flex;flex-direction:column}.wl>*{color:inherit;text-decoration:none;display:grid;grid-template-columns:44px 12px minmax(0,1fr) auto;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:12px 0;min-height:60px}
+.wl .d{font:700 20px var(--num);text-align:right}.wl .d small{display:block;font:600 12px "Hanken Grotesk";color:var(--mute)}
+.wl .tx b{display:block;font-weight:700}.wl .tx small{display:block;color:var(--mute);font-size:14px}
+.wl .p{font:700 14px var(--num);color:var(--mute);min-width:34px;text-align:right}.wl .on{background:var(--soft);margin:0 calc(var(--g)*-1);padding-inline:var(--g)}.wl .on .p{color:var(--ct)}
+.ordbar{position:sticky;top:env(safe-area-inset-top);z-index:3;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}.ordbar .btn{background:color-mix(in srgb,var(--bg) 20%,transparent);min-height:42px;padding:6px 14px}
+.bt{display:flex;flex-wrap:wrap;gap:8px}
+#v-luffy details{border-top:1px solid var(--line);padding-top:16px}#v-luffy summary{font-weight:700;cursor:pointer;min-height:32px}#v-luffy ol{padding-left:22px;margin:10px 0 0}#v-luffy li{padding:5px 0}
 /* desktop: tab bar becomes a side rail */
 @media(min-width:900px){:root{--tab:0px}nav{inset:0 auto 0 0;width:104px;height:auto;grid-template-columns:1fr;grid-auto-rows:78px;align-content:center;border-top:0;border-right:1px solid var(--line)}main{padding-top:44px;--g:28px}body{padding-left:104px}.g.next,.hero{border-radius:28px;margin-inline:0;padding-inline:32px}.hero{margin-top:0;padding-top:34px}#bodystage{border-radius:28px;margin-inline:0}.sheet{bottom:24px;border-radius:26px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
@@ -153,10 +167,12 @@ textarea{width:100%;min-height:92px;border:0;border-radius:14px;background:var(-
 <section id="v-goals">
   <div class="hd"><h1 id="h-day">Today</h1><div class="sc"><span class="big" id="score-now">–</span><small id="score-note"></small></div></div>
   <div class="strip" id="strip"></div>
+  <div id="luffy"></div>
   <div id="card"></div>
   <div class="rows"><span id="syncnote">Loading saved days…</span><button class="btn" id="snd" aria-pressed="true">Sound on</button></div>
   <div class="rows"><span id="bknote">Backup holds your days, remarks, workouts and settings.</span><span style="display:flex;gap:8px;flex:none"><button class="btn" id="bk-save">Back up</button><button class="btn" id="bk-load">Restore</button></span><input type="file" id="bk-file" accept=".txt,.json,text/plain,application/json" hidden></div>
 </section>
+<section id="v-luffy" hidden></section>
 <section id="v-graph" hidden>
   <div class="hrow"><h1>Progress</h1><div class="seg"><span class="on" style="border-radius:10px;padding:8px 16px;min-height:40px;font-weight:700;display:grid;place-items:center">Graph</span><a href="#heatmap">Heatmap</a></div></div>
   <div class="seg" id="g-mode"><button data-m="day">Day</button><button data-m="week" class="on">Week</button><button data-m="month">Month</button><button data-m="year">Year</button></div>
@@ -335,6 +351,77 @@ function score(k){
   return{k,pct,score:pct,done:done.length,total:gs.length,missed:missed.map(g=>g.name),remark:D.remark||''};
 }
 
+/* ---------- Luffy wallpapers: the streak picks one, one tap sets it ---------- */
+/* A good day = GOOD% or more. One bad day only pauses the streak. Two bad days in a row break it. Days before LUFFY_FROM are not counted. */
+const GOOD=80,LUFFY_FROM='2027-01-01';
+/* [streak days needed, id, name, Japanese line, two colours of the clip] */
+const LADDER=[[1,'calm','Calm Luffy','','#cfe3f5','#4f7fb5'],[2,'hat','I am me','Ore wa ore da','#e9c46a','#3a2b3f'],[3,'gear2','Gear 2','','#f2b8ae','#b8322f'],[5,'koi','Bring it on','Kakatte koi','#f4f4f4','#8d93a8'],[7,'bound','Bound Man','','#7a1f2b','#f08a3c'],[10,'face','Luffy face','','#ffb347','#4a1510'],[14,'roc','Red Roc','Zenryoku de ike','#ff7a1a','#a3140f'],[18,'refuse','I refuse to lose','Makete tamaru ka','#f5c542','#2a1b0a'],[21,'heart','Heartbeat','Kod\u014d o kike','#35d0f0','#c93ad6'],[28,'demon','Demon Gear 5','','#1b1030','#e9e6ff'],[33,'gear5','Gear 5','','#ffffff','#b48cff'],[45,'high','This is the best','Saik\u014d da','#f3d9a4','#1b2350'],[60,'sun','This is my peak','Kore ga ore no saik\u014d chiten da','#ffe477','#1f5f96'],[90,'free','I am free','Jiy\u016b da','#ffb65c','#1d2a5c']];
+const MOMENTS=[['All goals','laugh','This is fun','Tanoshii na','#f6c27a','#20305f','Every goal of the day is ticked'],['1 bad','giveup','I will never give up','Zettai akiramenai','#8fd0f5','#2b6fa8','One bad day. The streak is on hold'],['2 bad','weak','I am so weak','Ore wa yowai','#d9c9a8','#6b5a4a','Two bad days. The streak is broken'],['3 bad','never','Never again','M\u014d nidoto','#e8d36a','#6d7f34','Third bad day'],['4+ bad','tough','Be tough','Tsuyoku nare','#9fb3c8','#39424f','Fourth bad day or more'],['Back','chance','Infinite chances','Ikiten da kara, mugen ni an daro!','#e2572b','#fbe9c6','First good day after a broken streak']];
+const WALLS={};LADDER.forEach(w=>WALLS[w[1]]={id:w[1],n:w[2],q:w[3],a:w[4],b:w[5],d:w[0]});MOMENTS.forEach(w=>WALLS[w[1]]={id:w[1],n:w[2],q:w[3],a:w[4],b:w[5],l:w[0],why:w[6]});
+const WKEY='goaltracker.wall';
+let wall={pos:{},last:null};try{wall=Object.assign(wall,JSON.parse(localStorage.getItem(WKEY)||'{}'))}catch(e){}
+const saveWall=()=>{try{localStorage.setItem(WKEY,JSON.stringify(wall))}catch(e){}};
+function luffyState(){
+  const T=todayKey(),from=firstKey()>LUFFY_FROM?firstKey():LUFFY_FROM;
+  let st=0,bad=0,broke=false,back=false,best=0,sum=0;
+  for(let d=parseKey(from),k=key(d);k<=T;d=addDays(d,1),k=key(d)){
+    const s=score(k),v=s?s.score:0;
+    if(v>=GOOD){if(!st){sum=0;back=broke}st++;sum+=v;bad=0;best=Math.max(best,st)}
+    else{if(k===T)break;bad++;if(bad>1){st=0;broke=true}}   /* today is not bad until it is over */
+  }
+  const all=allGoals(T).every(g=>g.auto==='sleep'||stat(T,g)==='done'),avg=st?sum/st:0;
+  const step=LADDER.filter(w=>w[0]<=Math.max(1,st)&&(w[1]!=='free'||avg>=90)).pop(),next=LADDER.find(w=>w[0]>st&&w[0]>step[0]);
+  const id=all?'laugh':bad>3?'tough':bad===3?'never':bad===2?'weak':bad===1?'giveup':back&&st===1?'chance':step[1];
+  const ds=n=>n+(n===1?' day':' days');
+  const why=all?'Every goal ticked today':bad>1?ds(bad)+' missed. Reach '+GOOD+'% today to start again':bad===1?(st?st+' day streak on hold. ':'')+'Reach '+GOOD+'% today to '+(st?'keep it':'start')
+    :id==='chance'?'You came back. Day 1 again':(st?st+' day streak':'Your streak starts at '+GOOD+'% today')+(st&&next?'. Next: '+next[2]+', '+ds(next[0]-st)+' to go':'');
+  return{id,st,bad,best,why};
+}
+const isPhone=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const wallUrl=id=>'shortcuts://run-shortcut?name=Luffy&input=text&text='+wall.pos[id];
+/* Runs the iPhone shortcut "Luffy" with the wallpaper's place in your Lock Screen list */
+function setWall(id){
+  if(!wall.pos[id]){location.hash='luffy';toast(Object.keys(wall.pos).length?'Give this Luffy a number first.':'Number your wallpapers first.');return}
+  if(!isPhone){toast('This works on your iPhone.');return}
+  wall.last=id;saveWall();setTimeout(()=>{render();if(!$('#v-luffy').hidden)renderWalls()},400);
+}
+function renderLuffy(){
+  const s=luffyState(),w=WALLS[s.id],el=$('#luffy'),set=wall.last===s.id,t=wallTag(s.id);
+  el.className=set?'calmly':'';
+  el.innerHTML='<div class="lf"><span class="sw" style="--a:'+w.a+';--b:'+w.b+'"></span><span><b>'+esc(w.n)+'</b><small>'+esc(s.why)+'</small></span>'+
+    '<'+t[0]+' class="btn'+(set?'':' fill')+'" data-wall="'+w.id+'">'+(set?'Set again':'Set')+'</'+t[1]+'><a class="lfl" href="#luffy">All 20 wallpapers</a></div>';
+}
+/* A real link, like the Rest Timer bell, because iPhone opens those most reliably */
+const wallTag=id=>isPhone&&!ordering&&wall.pos[id]?['a href="'+esc(wallUrl(id))+'" target="_top"','a']:['button type="button"','button'];
+let ordering=null;   /* {n: next number, hist: [[id or null, old number]]} while you number the wallpapers */
+function renderWalls(){
+  const s=luffyState(),n=Object.keys(wall.pos).length;
+  const row=(w,l,sub)=>'<'+wallTag(w.id)[0]+' data-wall="'+w.id+'" class="'+(w.id===s.id?'on':'')+'" aria-label="'+esc((ordering?'Number ':'Set ')+w.n)+'"><span class="d">'+l+'</span><span class="sw" style="--a:'+w.a+';--b:'+w.b+'"></span><span class="tx"><b>'+esc(w.n)+'</b><small>'+esc(sub)+'</small></span><span class="p">'+(ordering?(ordering.map[w.id]||'\u2013'):w.id===s.id?'Now':wall.pos[w.id]?'Set':'\u2013')+'</span></'+wallTag(w.id)[1]+'>';
+  let h='<div class="hd"><div><h1>Luffy</h1><p class="lead">'+esc(s.why)+'</p></div><div class="sc"><span class="big">'+s.st+'</span><small>best '+s.best+'</small></div></div>';
+  if(ordering)h+='<div class="ordbar"><span>Tap the Luffy that is <b>number '+ordering.n+'</b> in your wallpaper list.</span><span class="bt"><button class="btn" data-o="skip">Not a Luffy, skip</button><button class="btn" data-o="undo">Undo</button><button class="btn" data-o="done">Done</button></span></div>';
+  let list='',setup='';
+  list+='<div><div class="sech"><h2>Streak</h2><span>days at '+GOOD+'% or more</span></div><div class="wl">'+LADDER.map(w=>row(WALLS[w[1]],w[0],w[1]==='free'?w[3]+', needs a 90% average':w[3]||(w[1]==='calm'?'The start':''))+'').join('')+'</div></div>';
+  list+='<div><div class="sech"><h2>Moments</h2><span>these come before the streak</span></div><div class="wl">'+MOMENTS.map(w=>row(WALLS[w[1]],'<small>'+w[0]+'</small>',w[6])).join('')+'</div></div>';
+  if(!ordering)setup='<div><div class="sech"><h2>Numbers</h2><span>'+(n?n+' of 20 numbered':'not done yet')+'</span></div><p class="mute">The shortcut finds a wallpaper by its place in your iPhone list, so each Luffy needs its number.</p><div class="bt" style="margin-top:12px"><button class="btn fill" data-o="start">'+(n?'Number again':'Number them')+'</button>'+(n?'<button class="btn" data-o="up" aria-label="Move all numbers up by one">All +1</button><button class="btn" data-o="down" aria-label="Move all numbers down by one">All \u22121</button>':'')+'</div></div>'+
+    '<details'+(n?'':' open')+'><summary>'+(n?'':'Before that, make')+(n?'Make':'')+' the iPhone shortcut</summary><ol><li>Shortcuts app, tap <b>+</b>. Name it exactly <b>Luffy</b>.</li><li>Add <b>Get All Wallpapers</b>.</li><li>Add <b>Get Item from List</b>. Change First Item to <b>Item at Index</b>. For Index choose <b>Shortcut Input</b>.</li><li>Add <b>Switch Between Wallpapers</b>. Set its wallpaper to <b>Item from List</b>, and turn Show Preview off if you see it.</li></ol></details>';
+  h+=n?list+setup:setup+list;
+  $('#v-luffy').innerHTML=h;
+}
+$('#v-goals').addEventListener('click',e=>{const b=e.target.closest('#luffy [data-wall]');if(b)setWall(b.dataset.wall)});
+$('#v-luffy').addEventListener('click',e=>{
+  const b=e.target.closest('[data-wall]'),o=(e.target.closest('[data-o]')||{dataset:{}}).dataset.o;
+  if(b&&!ordering){setWall(b.dataset.wall);return}
+  if(b){const id=b.dataset.wall;ordering.hist.push([id,ordering.map[id]]);ordering.map[id]=ordering.n++;
+    if(Object.keys(ordering.map).length===20&&!ordering.told){ordering.told=1;toast('All 20 numbered. Tap Done.')}}
+  else if(o==='start'){ordering={n:1,hist:[],map:{}};scrollTo(0,0)}
+  else if(o==='skip'){ordering.hist.push([null]);ordering.n++}
+  else if(o==='undo'){const x=ordering.hist.pop();if(x){ordering.n--;if(x[0]){if(x[1])ordering.map[x[0]]=x[1];else delete ordering.map[x[0]]}}}
+  else if(o==='done'){if(Object.keys(ordering.map).length){wall.pos=ordering.map;saveWall();toast('Saved. Tap any Luffy to test it.')}ordering=null}
+  else if(o==='up'||o==='down'){const d=o==='up'?1:-1;if(d<0&&Object.values(wall.pos).some(v=>v<2)){toast('One is already number 1.');return}Object.keys(wall.pos).forEach(k=>wall.pos[k]+=d);saveWall();toast('All numbers moved by '+(d>0?'+1':'\u22121')+'.')}
+  else return;
+  renderWalls();
+});
+
 /* ---------- home: one card at a time ---------- */
 function detail(k,g,s){
   const D=peek(k)||{ticks:{}};
@@ -400,7 +487,7 @@ function renderHome(){
   }
   if(nm>=SLEEP_FROM)h+=nextCard(k,nm);
   $('#card').innerHTML=h;
-  renderScore(k);
+  renderScore(k);renderLuffy();
 }
 /* 11:00 pm to 7:00 am: the next goal (wake up) and tomorrow's timetable, under tonight's goals */
 function nextCard(k,nm){
@@ -822,13 +909,29 @@ const SPLIT=[
   [0,'Rest',[['Wall sit',3]]]
 ];
 let gymEmbed=null;
+/* Today's split, by the same rules as Split Log: your own pick for today, then what you already saved today, then the plan.
+   A split already done this week is replaced by the first one still left that does not repeat a big muscle from the last 36 hours. */
+const DID={upperA:1,lowerA:2,accessory:3,upperB:4,pull:5,lowerB:6,sunday:0};
+const BIG={bench:'chest',incline:'chest',pecdeck:'chest',dips:'chest',pulldown:'lats',pullup:'lats',row:'back',rowB:'back',hack:'quads',split:'quads',legpress:'quads',legext:'quads',hamcurl:'hams',rdl:'hams'};
+const BIGDAY={1:['chest','lats','back'],2:['quads','hams'],3:[],4:['chest'],5:['lats','back'],6:['quads','hams']};
+function gymDay(){
+  const t=new Date(),td=t.getDay(),dk=x=>{const d=new Date(x);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+  const mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(td+6)%7).getTime(),ss=gymSessions().sort((a,b)=>b.ts-a.ts);
+  const done={};ss.forEach(s=>{if(s.ts>=mon&&!s.custom&&s.dayId in DID&&!done[DID[s.dayId]])done[DID[s.dayId]]=s.ts});
+  let c=null;try{c=JSON.parse(localStorage.getItem('splitlog.today')||'null')}catch(e){}
+  let d=td;const now=ss.find(s=>dk(s.ts)===dk(t)&&s.dayId in DID);
+  if(c&&c.d===dk(t)&&c.id in DID)d=DID[c.id];else if(now)d=DID[now.dayId];
+  else if(td!==0&&done[td]){const hit=new Set();ss.forEach(s=>{if(t-s.ts<=36*36e5)Object.keys(s.sets).forEach(x=>hit.add(BIG[x]))});
+    const left=[1,2,3,4,5,6].filter(x=>!done[x]);d=left.find(x=>!BIGDAY[x].some(m=>hit.has(m)))||left[0]||td}
+  return{d,td,done};
+}
 function renderGym(){
-  const td=parseKey(todayKey()).getDay();
-  if($('#split').dataset.d===String(td))return;$('#split').dataset.d=td;   /* keep the days you opened */
+  const G=gymDay(),td=G.d,sig=JSON.stringify(G);
+  if($('#split').dataset.d===sig)return;$('#split').dataset.d=sig;   /* keep the days you opened */
   const tot=ex=>ex.reduce((t,e)=>t+e[1],0),now=SPLIT.find(x=>x[0]===td);
   $('#gymname').textContent=now[1].replace('Arms + Shoulders + Abs','Arms, shoulders, abs');
-  $('#gymsub').textContent=td===0?'3 wall sits, nothing else':'4:00 pm, '+tot(now[2])+' sets, '+now[2].length+' exercises';
-  $('#split').innerHTML=SPLIT.map(([d,n,ex])=>'<details class="'+(d===td?'today':'')+'"'+(d===td?' open':'')+'><summary><span>'+(d===td?'Today':DOW[d].slice(0,3))+'</span><b>'+n.replace('Arms + Shoulders + Abs','Arms, shoulders, abs')+'</b><span>'+tot(ex)+' sets</span></summary><ul>'+ex.map(e=>'<li><span>'+e[0]+'</span><span>'+e[1]+'</span></li>').join('')+'</ul></details>').join('');
+  $('#gymsub').textContent=td===0?'3 wall sits, nothing else':(td!==G.td?'Instead of '+SPLIT.find(x=>x[0]===G.td)[1].replace('Arms + Shoulders + Abs','Arms')+', ':'4:00 pm, ')+tot(now[2])+' sets, '+now[2].length+' exercises';
+  $('#split').innerHTML=SPLIT.map(([d,n,ex])=>'<details class="'+(d===td?'today':'')+'"'+(d===td?' open':'')+'><summary><span>'+(d===td?'Today':DOW[d].slice(0,3))+'</span><b>'+n.replace('Arms + Shoulders + Abs','Arms, shoulders, abs')+'</b><span>'+(G.done[d]?'Done '+DOW[new Date(G.done[d]).getDay()].slice(0,3):tot(ex)+' sets')+'</span></summary><ul>'+ex.map(e=>'<li><span>'+e[0]+'</span><span>'+e[1]+'</span></li>').join('')+'</ul></details>').join('');
 }
 async function openLog(){
   $('#gymhome').hidden=true;$('#logwrap').hidden=false;$('#logwrap').style.display='flex';
@@ -843,7 +946,7 @@ async function openLog(){
   try{const e=await window.claude.use('embed');
     gymEmbed=e&&e.render?await e.render($('#gymlog'),{server:'Artifacts',tool:'render_artifact',input:{slug:'https://claude.ai/artifact/QppvFhtC25e2JsqQJ7cCPA'}}):null}catch(x){gymEmbed=null}
 }
-function closeLog(){$('#logwrap').hidden=true;$('#logwrap').style.display='';$('#gymhome').hidden=false;scrollTo(0,0)}
+function closeLog(){$('#logwrap').hidden=true;$('#logwrap').style.display='';$('#gymhome').hidden=false;renderGym();scrollTo(0,0)}
 $('#open-log').addEventListener('click',openLog);$('#close-log').addEventListener('click',closeLog);
 
 /* ---------- body: 3D muscle levels from Split Log history ---------- */
@@ -1108,11 +1211,12 @@ async function buildBody(){
 }
 
 /* ---------- routing ---------- */
-const VIEWS=['goals','graph','heatmap','timetable','gym','body'];
+const VIEWS=['goals','luffy','graph','heatmap','timetable','gym','body'];
 let booted=false;
 function route(){
-  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'goals',tab=v==='heatmap'?'graph':v;
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'goals',tab=v==='heatmap'?'graph':v==='luffy'?'goals':v;
   const go=()=>{
+    ordering=null;
     VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
     document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     render();if(booted)scrollTo(0,0);
@@ -1124,7 +1228,7 @@ function route(){
 function render(){
   if(busy){pend=true;return}
   const v=VIEWS.find(x=>!$('#v-'+x).hidden)||'goals';
-  if(v==='goals')renderHome();if(v==='graph')renderGraph();if(v==='heatmap')renderHeat();if(v==='timetable')renderTT();if(v==='gym')renderGym();
+  if(v==='goals')renderHome();if(v==='luffy'&&!ordering)renderWalls();if(v==='graph')renderGraph();if(v==='heatmap')renderHeat();if(v==='timetable')renderTT();if(v==='gym')renderGym();
 }
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){recordOpen();render()}});
